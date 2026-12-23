@@ -101,7 +101,7 @@ function shell() {
   document.querySelectorAll('nav a').forEach(a => a.className = a.hash === '#' + page ? 'on' : '');
   const search = '<input data-f="q" type="search" placeholder="Cari judul" aria-label="Cari judul">';
   const bars = {
-    movies: `<h1>Movies</h1><div class="row">${search}<select data-f="genre" aria-label="Genre">${opts([['', 'Semua genre'], ...genres().map(g => [g, g])], f.genre)}</select><select data-f="status" aria-label="Status">${opts([['', 'Semua status'], ['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], f.status)}</select><select data-f="sort" aria-label="Urutkan">${opts([['new', 'Terbaru ditambahkan'], ['rating', 'Rating tertinggi'], ['review', 'Ulasan terbaru']], f.sort)}</select>${admin() ? '<button class="red" data-a="movie">Add Movie</button>' : ''}</div>`,
+    movies: `<h1>Movies</h1><div class="row">${search}<select data-f="genre" aria-label="Genre">${opts([['', 'Semua genre'], ...genres().map(g => [g, g])], f.genre)}</select><select data-f="status" aria-label="Status">${opts([['', 'Semua status'], ['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], f.status)}</select><select data-f="sort" aria-label="Urutkan">${opts([['new', 'Terbaru ditambahkan'], ['rating', 'Rating tertinggi'], ['review', 'Ulasan terbaru']], f.sort)}</select>${admin() ? '<button class="red" data-a="find">Add Movie</button>' : ''}<button data-a="surprise">Surprise Me</button></div>`,
     reviews: `<h1>Reviews</h1><div class="row"><select data-f="user" aria-label="Pengulas">${opts([['', 'All Reviews'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select></div>`,
     wishlist: `<h1>Wishlist</h1><div class="row">${search}<select data-f="user" aria-label="Ditambahkan oleh">${opts([['', 'Semua'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select><button class="red" data-a="wish">Add to Wishlist</button></div>`
   };
@@ -128,7 +128,7 @@ function render() {
     out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film">${img(w)}<h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}</div><div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
   } else if (page === 'movie') {
     const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
-    out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(m.duration)} menit</p><div class="row">${scores(m.id)}</div><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
+    out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(m.duration)} menit</p><p>${star(m)}</p><div class="row">${scores(m.id)}</div><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
   } else {
     const hero = movies[0], rv = data.reviews;
     const mean = n => { const r = rv.filter(x => x.username === n); return r.length ? (r.reduce((s, x) => s + x.rating, 0) / r.length).toFixed(1) : '-'; };
@@ -173,7 +173,47 @@ async function notify(id) {
     if (!res.ok) throw new Error(res.status);
   } catch (e) { console.warn(e); toast('Discord gagal: ' + e.message); }
 }
+async function api(payload) {
+  const res = await fetch(NOTIFY_URL, { method: 'POST', body: JSON.stringify(payload),
+    headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type': 'application/json' } });
+  if (!res.ok) throw new Error('API ' + res.status);
+  return res.json();
+}
+let picked;
+const star = m => m.tmdbRating ? `★ ${esc(m.tmdbRating)}/10` : '';
+const credit = '<small class="meta">Data dari TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</small>';
+function panel(title, body, onsubmit) {
+  dlg.innerHTML = `<h2 style="margin:0 0 12px">${title}</h2>${body}<div id="res"></div><div class="row"><button data-a="close">Tutup</button></div>${credit}`;
+  const form = dlg.querySelector('form');
+  if (form) form.onsubmit = e => { e.preventDefault(); onsubmit(Object.fromEntries(new FormData(form))).catch(fail); };
+  if (!dlg.open) dlg.showModal();
+}
+async function preview(key, again) {
+  const m = picked = await api({ action: 'detail', key });
+  $('#res').innerHTML = `<div class="row">${img(m)}</div><h3>${esc(m.title)} (${esc(m.year)})</h3><p>${star(m)}</p><p class="meta">${esc(m.genre)} · ${esc(m.duration || '?')} menit</p><p>${esc(m.description)}</p><div class="row">${admin() ? `<select id="st" aria-label="Status">${opts([['upcoming', 'Upcoming Watch'], ['watched', 'Watched']])}</select><button class="red" data-a="addMovie">+ Add to Movies</button>` : '<button class="red" data-a="addWishPick">+ Add to Wishlist</button>'}${again ? '<button data-a="again">Acak lagi</button>' : ''}</div>`;
+}
+const exists = m => data.movies.some(x => x.title.toLowerCase() === m.title.toLowerCase() && String(x.year) === m.year);
+const roll = async () => {
+  const v = Object.fromEntries(new FormData(dlg.querySelector('form')));
+  $('#res').textContent = 'Mengacak...';
+  const { key } = await api({ action: 'surprise', ...v });
+  if (key) await preview(key, true); else $('#res').textContent = 'Tidak ada yang cocok, longgarkan filternya.';
+};
+const select = (n, label, list) => `<label>${label}<select name="${n}">${opts(list)}</select></label>`;
 const actions = {
+  find() { panel('Add Movie', '<form><input name="q" type="search" placeholder="Ketik judul film / drama" aria-label="Judul" required><button class="red">Cari</button></form><button class="ghost" data-a="movie">Isi manual</button>', async v => {
+    $('#res').textContent = 'Mencari...';
+    const list = await api({ action: 'search', ...v });
+    $('#res').innerHTML = list.map(m => `<div class="row"><button data-a="pick" data-id="${esc(m.key)}">${esc(m.title)} (${esc(m.year)}) ${star(m)}</button></div>`).join('') || 'Tidak ditemukan.'; }); },
+  pick: key => preview(key),
+  surprise() { panel('Surprise Me', '<form>' + select('country', 'Asal', [['KR', 'Drama Korea'], ['JP', 'Drama Jepang'], ['CN', 'Drama China'], ['', 'Semua negara']]) + select('type', 'Jenis', [['tv', 'Serial drama'], ['movie', 'Film']]) + select('genre', 'Genre', [['romance', 'Romance'], ['18', 'Drama'], ['35', 'Komedi'], ['9648', 'Misteri'], ['', 'Semua genre']]) + select('length', 'Durasi (per episode untuk serial)', [['', 'Bebas'], ['0-45', 'Sampai 45 menit'], ['45-75', '45–75 menit'], ['75-120', '75–120 menit'], ['120-300', 'Lebih dari 2 jam']]) + '<button class="red">Pilihkan acak</button></form>', roll); },
+  again: roll,
+  async addMovie() { if (exists(picked)) throw new Error('Film sudah ada di katalog');
+    const { key, ...m } = picked;
+    await setDoc(doc(collection(db, 'movies')), { ...m, tmdbId: key, status: $('#st').value, createdBy: me.uid, createdAt: serverTimestamp() });
+    dlg.close(); toast('Masuk ke Movies'); },
+  async addWishPick() { if (exists(picked) || data.wishlist.some(w => w.title === picked.title && w.year === picked.year)) throw new Error('Film sudah ada');
+    await addWish(doc(collection(db, 'wishlist')).id, picked); dlg.close(); toast('Masuk wishlist'); },
   logout: () => signOut(auth),
   close: () => dlg.close(),
   movie(id) { const m = data.movies.find(x => x.id === id) || {};
