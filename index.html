@@ -40,8 +40,18 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;color:var(--mut)}
 .wheel{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;margin:0 auto;position:relative;transition:transform 4s cubic-bezier(.15,.8,.1,1)}
 .wheel span{position:absolute;inset:0;text-align:center;padding-top:14px;font-weight:600}.pin{text-align:center;font-size:1.5rem}
 .wrap{min-height:320px;display:grid;place-content:center;text-align:center;border-radius:10px;padding:20px;overflow-wrap:anywhere;background:linear-gradient(150deg,#E50920,#3b1570 60%,#080B14)}.wrap b{display:block;font:700 2.6rem/1.1 'Barlow Condensed',sans-serif;margin:10px 0}
+.plan{background:#fdf3e4;color:#6b4a42;border-radius:14px;padding:14px 8px}.plan h1,.plan h2{text-align:center;margin:0}
+.plan button{background:none;border:0;color:inherit}.plan .top{justify-content:center}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.plan .day,.plan .pad{position:relative;min-width:0;padding:6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:82px;text-align:left;font-size:.68rem;line-height:1.2;overflow:hidden}
+.day::after,.pad::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M1%207Q51%204%2097%205M96%204Q93%2048%2096%2097M98%2093Q50%2096%202%2097M7%2095Q3%2050%207%202M2%205Q48%204%2097%205M94%202Q94%2050%2094%2095M98%2095Q51%2094%205%2097M3%2096Q6%2051%207%203%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat;animation:boil .6s steps(1) infinite}
+@keyframes boil{33%{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M5%207Q48%203%2098%206M96%202Q95%2050%2095%2095M97%2095Q51%2097%205%2095M5%2096Q3%2048%205%202M2%207Q50%205%2096%203M94%201Q95%2052%2096%2096M99%2096Q51%2097%204%2096M4%2099Q7%2049%206%204%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E")}66%{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M2%205Q49%205%2098%203M93%204Q94%2049%2097%2097M98%2095Q51%2093%204%2097M5%2098Q6%2048%206%203M2%203Q52%205%2098%207M96%205Q95%2051%2095%2099M99%2093Q48%2094%205%2095M6%2096Q5%2049%204%203%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E")}}@media(prefers-reduced-motion:reduce){.day::after,.pad::after{animation:none}}
+.day b{font-size:.85rem}.now b{color:#E50920}.day svg{width:20px;height:20px}.clip{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.plan .pad{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;padding:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{display:flex;align-items:center;background:#fdf3e4;border-radius:8px;padding:4px}.pick svg{width:34px;height:34px}.pick input{min-height:0;width:18px;height:18px;margin-right:4px}
+.person{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.person img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+nav{overflow-x:auto;gap:14px;font-size:.92rem;white-space:nowrap}
 </style></head>
-<body><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
+<body><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a><a href="#follow">Idola</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
 <main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -131,6 +141,11 @@ function render() {
     out.innerHTML = newest('reviews').filter(r => !f.user || r.username === f.user).map(review).join('') || empty('Belum ada ulasan. Buka sebuah film lalu tulis ulasan pertama.');
   } else if (page === 'wishlist') {
     out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film">${img(w)}<h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}</div><div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
+  } else if (page === 'calendar') {
+    out.innerHTML = planner();
+  } else if (page === 'follow') {
+    const list = Object.entries(data.follows || {});
+    out.innerHTML = '<h1>Idola</h1><div class="row"><button class="red" data-a="findPerson" data-id="actor">+ Aktor</button><button class="red" data-a="findPerson" data-id="director">+ Sutradara</button></div>' + [['actor', 'Daftar aktor yang diikuti'], ['director', 'Daftar sutradara yang diikuti']].map(([role, title]) => `<h2>${title}</h2>` + (list.filter(x => x[1].role === role).map(([k, p]) => `<div class="person">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ''}<b>${esc(p.name)}</b><button data-a="works" data-id="${esc(k)}">Karya</button><button class="ghost" data-a="unfollow" data-id="${esc(k)}">Berhenti ikuti</button></div>`).join('') || empty('Belum ada.'))).join('');
   } else if (page === 'movie') {
     const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
     out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)}</p><div class="row">${scores(m.id)}</div><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
@@ -224,7 +239,43 @@ function showSlide() {
   dlg.innerHTML = `<div class="wrap"><div>${slides[slide]}</div></div><div class="row"><small class="meta">${slide + 1}/${slides.length}</small>${slide < slides.length - 1 ? '<button class="red" data-a="next">Lanjut</button>' : ''}<button data-a="close">Tutup</button></div>`;
   if (!dlg.open) dlg.showModal();
 }
+const face = '<circle cx="15" cy="21" r="2" fill="#4a2f28"/><circle cx="25" cy="21" r="2" fill="#4a2f28"/><path d="M17 25q3 3 6 0" fill="none"/>';
+const sticker = body => `<svg viewBox="0 0 40 40" stroke="#4a2f28" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const STICK = {
+  popcorn: ['Popcorn', sticker('<path fill="#fff1b8" d="M8 15q-3-8 6-7q3-7 10-2q9-3 8 9z"/><path fill="#ff8f8f" d="M8 15h24l-4 22H12z"/>' + face)],
+  love: ['Sayang', sticker('<path fill="#ff9fb8" d="M20 36C-6 19 8 1 20 12C32 1 46 19 20 36z"/>' + face)],
+  star: ['Seru', sticker('<path fill="#ffd966" d="M20 2l6 11 12 3-8 9 1 13-11-5-11 5 1-13-8-9 12-3z"/>' + face)],
+  cry: ['Nangis', sticker('<path fill="#a8d8ff" d="M20 3Q39 27 29 34q-9 6-18 0Q1 27 20 3z"/>' + face)],
+  moon: ['Begadang', sticker('<path fill="#d9c8ff" d="M26 3A18 18 0 1 0 37 29Q19 27 26 3z"/><path fill="none" d="M10 20q3 2 5 0M17 27h5"/>')],
+  cat: ['Meong', sticker('<path fill="#ffc98b" d="M6 4l9 7h10l9-7v22q-2 11-14 11T6 26z"/>' + face)]
+};
+let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+const pad2 = n => String(n).padStart(2, '0');
+const ym = () => `${calMonth.getFullYear()}-${pad2(calMonth.getMonth() + 1)}`;
+const stickers = e => (e.stickers || []).map(k => STICK[k]?.[1] || '').join('');
+function planner() {
+  const cal = data.calendar || {}, key = ym(), month = cal[key] || {}, today = new Date().toDateString();
+  const count = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
+  const cells = Array.from({ length: count }, (_, i) => { const d = new Date(calMonth.getFullYear(), calMonth.getMonth(), i + 1), id = `${key}-${pad2(i + 1)}`, e = cal[id] || {};
+    return `<button class="day ${d.toDateString() === today ? 'now' : ''}" data-a="day" data-id="${id}"><b>${i + 1} <small>${d.toLocaleDateString('id-ID', { weekday: 'short' })}</small></b><span>${stickers(e)}</span>${e.film ? `<span class="clip">🎬 ${esc(e.film)}</span>` : ''}${e.note ? `<span class="clip">${esc(e.note)}</span>` : ''}</button>`; }).join('');
+  return `<section class="plan"><h1>${STICK.cat[1].replace('<svg', '<svg width="44" height="44"')} Rencana Nonton</h1><div class="row top"><button data-a="month" data-id="-1" aria-label="Bulan sebelumnya">◀</button><h2>${calMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2><button data-a="month" data-id="1" aria-label="Bulan berikutnya">▶</button></div><div class="days">${cells}</div><div class="pads"><button class="pad" data-a="memo" data-id="todo"><b>To do :</b>${esc(month.todo)}</button><button class="pad" data-a="memo" data-id="notes"><b>Notes :</b>${esc(month.notes)}</button></div></section>`;
+}
+const calRef = id => ref(db, 'calendar/' + id);
 const actions = {
+  month(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(n), 1); render(); },
+  day(id) { const e = data.calendar?.[id] || {}, titles = [...new Set([...data.wishlist, ...data.movies].map(m => m.title).concat(e.film || []))].filter(Boolean).sort();
+    modal(new Date(id + 'T00:00').toLocaleDateString('id-ID', { dateStyle: 'full' }), `<label>Film yang mau ditonton<select name="film">${opts([['', 'Belum dipilih'], ...titles.map(t => [t, t])], e.film)}</select></label><label>Catatan<textarea name="note" maxlength="500">${esc(e.note)}</textarea></label><div class="pick">${Object.entries(STICK).map(([k, [name, art]]) => `<label title="${name}"><input type="checkbox" name="s_${k}" aria-label="${name}" ${e.stickers?.includes(k) ? 'checked' : ''}>${art}</label>`).join('')}</div>`,
+      v => { const chosen = Object.keys(STICK).filter(k => v['s_' + k]).slice(0, 3);
+        return set(calRef(id), v.film || v.note || chosen.length ? { film: v.film, note: v.note, stickers: chosen } : null); }); },
+  memo(field) { const key = ym(); modal(field === 'todo' ? 'To do' : 'Notes', `<textarea name="text" maxlength="1000" aria-label="Isi">${esc(data.calendar?.[key]?.[field])}</textarea>`, v => update(calRef(key), { [field]: v.text })); },
+  findPerson(role) { panel(role === 'actor' ? 'Cari aktor' : 'Cari sutradara', '<form><input name="q" type="search" placeholder="Ketik nama" aria-label="Nama" required><button class="red">Cari</button></form>', async v => {
+    const list = await api({ action: 'person', q: v.q });
+    $('#res').innerHTML = list.map(p => `<div class="person">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ''}<span>${esc(p.name)}<br><small class="meta">${esc(p.dept)}</small></span><button data-a="follow" data-id="${esc(JSON.stringify({ ...p, role }))}">Ikuti</button></div>`).join('') || 'Tidak ditemukan.'; }); },
+  async follow(json) { const p = JSON.parse(json); await set(ref(db, `follows/${p.role}_${p.id}`), { id: p.id, name: p.name, photo: p.photo, role: p.role, addedBy: me.uid }); dlg.close(); toast('Diikuti'); },
+  async unfollow(k) { if (confirm('Berhenti mengikuti?')) await remove(ref(db, 'follows/' + k)); },
+  async works(k) { const p = data.follows[k]; panel(esc(p.name), '', null); $('#res').textContent = 'Memuat...';
+    const list = await api({ action: 'works', id: p.id, role: p.role });
+    $('#res').innerHTML = list.map(m => `<div class="row"><button data-a="pick" data-id="${esc(m.key)}">${esc(m.title)} (${esc(m.year)}) ${star(m)}</button></div>`).join('') || 'Tidak ditemukan.'; },
   wrapped() { slides = wrappedSlides(new Date().getFullYear()); slide = 0; showSlide(); },
   next() { slide++; showSlide(); },
   wheel() { const list = data.wishlist.slice(0, 20); if (!list.length) return toast('Wishlist masih kosong');
@@ -298,6 +349,7 @@ onAuthStateChanged(auth, async user => {
     data[k] = s.docs.map(d => ({ id: d.id, ...d.data() }));
     first && ['movies', 'reviews', 'wishlist'].every(x => data[x]) ? shell() : render();
   }, fail));
+  unsubs.push(...['calendar', 'follows'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; render(); }, fail)));
   shell();
 });
 </script></body></html>
