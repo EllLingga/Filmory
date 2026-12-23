@@ -58,10 +58,11 @@ const writeBatch = () => { const u = {}; return {
   update: (r, v) => Object.entries(v).forEach(([k, x]) => { u[r.path + '/' + k] = x; }),
   commit: () => update(ref(root), u) }; };
 
-// ===== ISI CONFIG FIREBASE DI SINI =====
-// ===== TEMPEL URL WEBHOOK DISCORD DI ANTARA TANDA KUTIP =====
-const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1585192266350469120/CxVLz8hsivQlt27QvnjwhIcYaGPE_DaVVUTwiZ3IkM8VNPU8hyRLKlwZUT1yJYKuTK0M';
+// ===== GANTI DENGAN ALAMAT CLOUDFLARE WORKER-MU =====
+// Webhook Discord TIDAK disimpan di sini, tapi sebagai Secret di Worker.
+const NOTIFY_URL = 'https://cinema-notif.limgarafalimgga.workers.dev/';
 
+// Config Firebase web memang boleh publik; dilindungi Rules dan pembatasan API key.
 const config = {
   apiKey: "AIzaSyDdkXys8-2Z1irLJrLfIODjgqkL0LmCn_k",
   authDomain: "cinemalistwish.firebaseapp.com",
@@ -138,7 +139,7 @@ function render() {
 }
 
 const upload = (n, label, old, need) => `<label>${label}<input type="file" name="${n}" accept="image/*" ${need && !old ? 'required' : ''}></label>`;
-// Gambar dikecilkan lalu disimpan sebagai teks di Firestore (tanpa Cloud Storage).
+// Gambar dikecilkan lalu disimpan sebagai teks di database (tanpa Cloud Storage).
 async function shrink(file, width, limit) {
   const bmp = await createImageBitmap(file), c = document.createElement('canvas');
   for (let w = Math.min(width, bmp.width), q = .82; w > 150; w = Math.round(w * .85), q = .72) {
@@ -162,28 +163,13 @@ const basic = m => field('title', 'Judul', m.title) + upload('poster', 'Poster (
 const addWish = (id, m) => setDoc(doc(db, 'wishlist', id), { movieId: id, title: m.title, poster: m.poster, year: String(m.year), genre: m.genre, addedBy: me.uid, addedByName: me.name, createdAt: serverTimestamp() });
 
 async function notify(id) {
-  if (!DISCORD_WEBHOOK_URL) return;
   try {
-    const r = (await getDoc(doc(db, 'reviews', id))).data();
-    const m = data.movies.find(x => x.id === r.movieId) || {};
-    const cut = v => String(v || '-').slice(0, 1000);
-    const file = String(m.poster || '').startsWith('data:image/') ? await (await fetch(m.poster)).blob() : null;
-    const body = new FormData();
-    body.append('payload_json', JSON.stringify({ username: 'Cinema Journal', allowed_mentions: { parse: [] }, embeds: [{
-      color: 0xE50920, author: { name: 'CINEMA JOURNAL' }, title: '🎬 New Review',
-      image: file ? { url: 'attachment://poster.jpg' } : undefined,
-      fields: [
-        { name: '🎞️ Movie', value: cut(m.title) },
-        { name: '👤 Reviewed By', value: cut(r.username), inline: true },
-        { name: '⭐ Rating', value: `**${r.rating}/10**`, inline: true },
-        { name: '📝 Personal Notes', value: cut(r.note) },
-        { name: '💭 Why This Rating?', value: cut(r.reason) }
-      ],
-      footer: { text: `PRIVATE MOVIE DIARY • Review ID: ${id}` },
-      timestamp: new Date(r.createdAt).toISOString()
-    }] }));
-    if (file) body.append('files[0]', file, 'poster.jpg');
-    const res = await fetch(DISCORD_WEBHOOK_URL, { method: 'POST', body });
+    const token = await auth.currentUser.getIdToken();
+    const res = await fetch(NOTIFY_URL, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
     if (!res.ok) throw new Error(res.status);
   } catch (e) { console.warn(e); toast('Ulasan tersimpan, notifikasi Discord gagal terkirim'); }
 }
