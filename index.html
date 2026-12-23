@@ -48,7 +48,6 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;color:var(--mut)}
 .day b{font-size:.85rem}.now b{color:#E50920}.day svg{width:20px;height:20px}.clip{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pads{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.plan .pad{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;padding:12px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{display:flex;align-items:center;background:#fdf3e4;border-radius:8px;padding:4px}.pick svg{width:34px;height:34px}.pick input{min-height:0;width:18px;height:18px;margin-right:4px}
-.person{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.person img{width:54px;height:54px;border-radius:50%;object-fit:cover}
 nav{overflow-x:auto;gap:14px;font-size:.92rem;white-space:nowrap}
 .ico{width:1.3em;height:1.3em;vertical-align:-.25em}
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
@@ -57,7 +56,7 @@ main,.plan,form,label,select,input,textarea{min-width:0;max-width:100%}form{grid
 .day>span{max-width:100%}.day>span:not(.clip){display:flex;flex-wrap:wrap}.day>span svg{width:21px;height:21px}
 nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74rem,3.4vw,1rem)}
 </style></head>
-<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a><a href="#follow">Idola</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
 <main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -149,9 +148,6 @@ function render() {
     out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film">${img(w)}<h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}</div><div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
   } else if (page === 'calendar') {
     out.innerHTML = planner();
-  } else if (page === 'follow') {
-    const list = Object.entries(data.follows || {});
-    out.innerHTML = '<h1>Idola</h1><div class="row"><button class="red" data-a="findPerson" data-id="actor">+ Aktor</button><button class="red" data-a="findPerson" data-id="director">+ Sutradara</button></div>' + [['actor', 'Daftar aktor yang diikuti'], ['director', 'Daftar sutradara yang diikuti']].map(([role, title]) => `<h2>${title}</h2>` + (list.filter(x => x[1].role === role).map(([k, p]) => `<div class="person">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ''}<b>${esc(p.name)}</b><button data-a="works" data-id="${esc(k)}">Karya</button><button class="ghost" data-a="unfollow" data-id="${esc(k)}">Berhenti ikuti</button></div>`).join('') || empty('Belum ada.'))).join('');
   } else if (page === 'movie') {
     const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
     out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)}</p><div class="row">${scores(m.id)}</div><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
@@ -245,28 +241,6 @@ function showSlide() {
   dlg.innerHTML = `<div class="wrap"><div>${slides[slide]}</div></div><div class="row"><small class="meta">${slide + 1}/${slides.length}</small>${slide < slides.length - 1 ? '<button class="red" data-a="next">Lanjut</button>' : ''}<button data-a="close">Tutup</button></div>`;
   if (!dlg.open) dlg.showModal();
 }
-const sticker = (color, shade, lines) => `<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#pencil)"><path d="${shade}" stroke="${color}" stroke-width="3.2" opacity=".65"/><path d="${lines}" stroke="#3f3a39" stroke-width="1.3"/><path d="${lines}" stroke="#3f3a39" stroke-width=".6" opacity=".6" transform="rotate(2.5 20 20) translate(.4 -.3)"/></g></svg>`;
-const STICK = {
-  popcorn: ['Popcorn', sticker('#e8796f', 'M13 21l2 13M20 20v15M27 21l-2 13', 'M9 16L13 36L28 35L31 16L9 17M10 16C5 13 8 7 13 9C13 3 21 3 22 7C26 3 33 7 30 11C35 12 34 16 30 16M16 25h.3M24 25h.3M18 29q2 2 4 0')],
-  love: ['Sayang', sticker('#ee8aa0', 'M9 16l7-6M10 22l14-12M15 27l17-15M21 30l9-8', 'M20 35C11 28 4 22 5 14C6 6 16 5 20 13C23 5 35 5 35 15C35 23 28 28 19 36M14 18h.3M25 18h.3M16 23q4 4 8-1')],
-  star: ['Seru', sticker('#eab93c', 'M14 18l7-6M13 25l13-12M17 28l12-11M18 32l5-4', 'M20 3L25 14L37 15L28 23L32 35L20 29L9 36L12 23L3 15L15 14L20 4M16 20h.3M24 20h.3M17 24q3 3 6 0')],
-  cry: ['Nangis', sticker('#6fa8d6', 'M12 28l5-7M16 32l12-15M23 33l7-9', 'M21 4C16 13 8 20 9 27C10 39 31 39 31 26C31 19 25 13 20 4M15 24l3 1M26 24l-3 1M16 31q4-4 8 0M15 27v4M26 27v4')],
-  moon: ['Begadang', sticker('#a78fd0', 'M8 20l5-3M9 27l8-6M15 32l9-7M24 33l6-5', 'M26 4C13 3 4 12 5 22C6 37 29 41 36 28C25 33 15 24 18 15C19 10 22 6 27 4M10 21q2 2 4 0M27 9h6l-6 6h7')],
-  cat: ['Meong', sticker('#d89a62', 'M10 16l3-5M28 12l3 5M11 31l6-5M25 32l5-5', 'M7 18L8 5L16 11Q20 9 25 11L33 5L33 19C39 40 2 40 7 17M14 22h.3M26 22h.3M18 25l2 2l2-2M20 27q-2 3-5 1M20 27q2 3 5 1M3 24l8 2M3 30l8-2M37 24l-8 2M37 30l-8-2')]
-};
-const icon = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#pencil)"><path d="${d}"/></g></svg>`;
-let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-const pad2 = n => String(n).padStart(2, '0');
-const ym = () => `${calMonth.getFullYear()}-${pad2(calMonth.getMonth() + 1)}`;
-const stickers = e => (e.stickers || []).map(k => STICK[k]?.[1] || '').join('');
-function planner() {
-  const cal = data.calendar || {}, key = ym(), month = cal[key] || {}, today = new Date().toDateString();
-  const count = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
-  const cells = Array.from({ length: count }, (_, i) => { const d = new Date(calMonth.getFullYear(), calMonth.getMonth(), i + 1), id = `${key}-${pad2(i + 1)}`, e = cal[id] || {};
-    return `<button class="day ${d.toDateString() === today ? 'now' : ''}" data-a="day" data-id="${id}"><b>${i + 1} <small>${d.toLocaleDateString('id-ID', { weekday: 'short' })}</small></b><span>${stickers(e)}</span>${e.film ? `<span class="clip">${icon("M4 9h16v11H4zM4 9l1-5l15 2l-1 3M9 5l2 4M14 6l2 3")} ${esc(e.film)}</span>` : ''}${e.note ? `<span class="clip">${esc(e.note)}</span>` : ''}</button>`; }).join('');
-  return `<section class="plan"><h1>${STICK.cat[1].replace('<svg', '<svg width="44" height="44"')} Rencana Nonton</h1><div class="row top"><button data-a="month" data-id="-1" aria-label="Bulan sebelumnya">${icon("M15 4L7 12L16 20M15 5L8 12")}</button><h2>${calMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2><button data-a="month" data-id="1" aria-label="Bulan berikutnya">${icon("M9 4L17 12L8 20M9 5L16 12")}</button></div><div class="days">${cells}</div><div class="pads"><button class="pad" data-a="memo" data-id="todo"><b>To do :</b>${esc(month.todo)}</button><button class="pad" data-a="memo" data-id="notes"><b>Notes :</b>${esc(month.notes)}</button></div></section>`;
-}
-const calRef = id => ref(db, 'calendar/' + id);
 const actions = {
   month(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(n), 1); render(); },
   day(id) { const e = data.calendar?.[id] || {}, titles = [...new Set([...data.wishlist, ...data.movies].map(m => m.title).concat(e.film || []))].filter(Boolean).sort();
@@ -274,14 +248,6 @@ const actions = {
       v => { const chosen = Object.keys(STICK).filter(k => v['s_' + k]).slice(0, 3);
         return set(calRef(id), v.film || v.note || chosen.length ? { film: v.film, note: v.note, stickers: chosen } : null); }); },
   memo(field) { const key = ym(); modal(field === 'todo' ? 'To do' : 'Notes', `<textarea name="text" maxlength="1000" aria-label="Isi">${esc(data.calendar?.[key]?.[field])}</textarea>`, v => update(calRef(key), { [field]: v.text })); },
-  findPerson(role) { panel(role === 'actor' ? 'Cari aktor' : 'Cari sutradara', '<form><input name="q" type="search" placeholder="Ketik nama" aria-label="Nama" required><button class="red">Cari</button></form>', async v => {
-    const list = await api({ action: 'person', q: v.q });
-    $('#res').innerHTML = list.map(p => `<div class="person">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ''}<span>${esc(p.name)}<br><small class="meta">${esc(p.dept)}</small></span><button data-a="follow" data-id="${esc(JSON.stringify({ ...p, role }))}">Ikuti</button></div>`).join('') || 'Tidak ditemukan.'; }); },
-  async follow(json) { const p = JSON.parse(json); await set(ref(db, `follows/${p.role}_${p.id}`), { id: p.id, name: p.name, photo: p.photo, role: p.role, addedBy: me.uid }); dlg.close(); toast('Diikuti'); },
-  async unfollow(k) { if (confirm('Berhenti mengikuti?')) await remove(ref(db, 'follows/' + k)); },
-  async works(k) { const p = data.follows[k]; panel(esc(p.name), '', null); $('#res').textContent = 'Memuat...';
-    const list = await api({ action: 'works', id: p.id, role: p.role });
-    $('#res').innerHTML = list.map(m => `<div class="row"><button data-a="pick" data-id="${esc(m.key)}">${esc(m.title)} (${esc(m.year)}) ${star(m)}</button></div>`).join('') || 'Tidak ditemukan.'; },
   wrapped() { slides = wrappedSlides(new Date().getFullYear()); slide = 0; showSlide(); },
   next() { slide++; showSlide(); },
   wheel() { const list = data.wishlist.slice(0, 20); if (!list.length) return toast('Wishlist masih kosong');
@@ -355,7 +321,7 @@ onAuthStateChanged(auth, async user => {
     data[k] = s.docs.map(d => ({ id: d.id, ...d.data() }));
     first && ['movies', 'reviews', 'wishlist'].every(x => data[x]) ? shell() : render();
   }, fail));
-  unsubs.push(...['calendar', 'follows'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; render(); }, fail)));
+  unsubs.push(...['calendar'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; render(); }, fail)));
   shell();
 });
 </script></body></html>
