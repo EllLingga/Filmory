@@ -36,6 +36,10 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;color:var(--mut)}
 .login{max-width:380px;margin:12vh auto}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;translate:-50%;background:#fff;color:#111;padding:10px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:.2s;z-index:9}#toast.on{opacity:1}
 @media(max-width:700px){header{flex-wrap:wrap;gap:8px}nav{order:3;width:100%;justify-content:space-between}#who{display:none}.detail{grid-template-columns:1fr}.detail>img,.detail>.ph{max-width:240px;margin:auto}.grid{grid-template-columns:repeat(2,1fr)}}
+.small{font-size:.85rem}.gold{color:#ffd35a}.film h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wheel{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;margin:0 auto;position:relative;transition:transform 4s cubic-bezier(.15,.8,.1,1)}
+.wheel span{position:absolute;inset:0;text-align:center;padding-top:14px;font-weight:600}.pin{text-align:center;font-size:1.5rem}
+.wrap{min-height:320px;display:grid;place-content:center;text-align:center;border-radius:10px;padding:20px;overflow-wrap:anywhere;background:linear-gradient(150deg,#E50920,#3b1570 60%,#080B14)}.wrap b{display:block;font:700 2.6rem/1.1 'Barlow Condensed',sans-serif;margin:10px 0}
 </style></head>
 <body><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
 <main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
@@ -88,7 +92,8 @@ const revs = id => (data.reviews || []).filter(r => r.movieId === id);
 const rate = (id, n) => revs(id).find(r => r.username === n)?.rating;
 const scores = id => ['Lingga', 'Felly'].map(n => `<div class="score"><b>${rate(id, n) ?? '-'}</b><span>${n}</span></div>`).join('');
 const img = m => m.poster ? `<img src="${esc(m.poster)}" alt="Poster ${esc(m.title)}" loading="lazy">` : '<div class="ph"></div>';
-const card = m => `<a class="film" href="#movie/${m.id}"><div class="art">${img(m)}<span>★ ${rate(m.id, 'Lingga') ?? '-'}/10</span></div><h3>${esc(m.title)}</h3><div class="meta">${esc(m.year)} · ${m.status === 'watched' ? 'Sudah ditonton' : 'Akan ditonton'}</div><div class="row">${scores(m.id)}</div></a>`;
+const length = m => [m.episodes && `${m.episodes} eps`, m.duration && `${m.duration} mnt`].filter(Boolean).join(' · ');
+const card = m => `<a class="film" href="#movie/${m.id}">${img(m)}<h3>${esc(m.title)}</h3><div class="meta small">${[esc(m.year), esc(length(m))].filter(Boolean).join(' · ')}</div><div class="small">${m.tmdbRating ? `<b class="gold">★ ${esc(m.tmdbRating)}</b> · ` : ''}L ${rate(m.id, 'Lingga') ?? '-'} · F ${rate(m.id, 'Felly') ?? '-'}</div></a>`;
 const empty = t => `<div class="empty">${t}</div>`;
 const opts = (list, v) => list.map(([val, t]) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
 const genres = () => [...new Set((data.movies || []).flatMap(m => m.genre.split(',').map(g => g.trim())))].filter(Boolean).sort();
@@ -103,7 +108,7 @@ function shell() {
   const bars = {
     movies: `<h1>Movies</h1><div class="row">${search}<select data-f="genre" aria-label="Genre">${opts([['', 'Semua genre'], ...genres().map(g => [g, g])], f.genre)}</select><select data-f="status" aria-label="Status">${opts([['', 'Semua status'], ['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], f.status)}</select><select data-f="sort" aria-label="Urutkan">${opts([['new', 'Terbaru ditambahkan'], ['rating', 'Rating tertinggi'], ['review', 'Ulasan terbaru']], f.sort)}</select>${admin() ? '<button class="red" data-a="find">Add Movie</button>' : ''}<button data-a="surprise">Surprise Me</button></div>`,
     reviews: `<h1>Reviews</h1><div class="row"><select data-f="user" aria-label="Pengulas">${opts([['', 'All Reviews'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select></div>`,
-    wishlist: `<h1>Wishlist</h1><div class="row">${search}<select data-f="user" aria-label="Ditambahkan oleh">${opts([['', 'Semua'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select><button class="red" data-a="wish">Add to Wishlist</button></div>`
+    wishlist: `<h1>Wishlist</h1><div class="row">${search}<select data-f="user" aria-label="Ditambahkan oleh">${opts([['', 'Semua'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select><button class="red" data-a="wish">Add to Wishlist</button><button data-a="wheel">🎡 Roda Putar</button></div>`
   };
   app.innerHTML = (bars[page] || '') + '<div id="out"></div>';
   if ($('[data-f=q]')) $('[data-f=q]').value = f.q;
@@ -128,13 +133,13 @@ function render() {
     out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film">${img(w)}<h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}</div><div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
   } else if (page === 'movie') {
     const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
-    out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(m.duration)} menit</p><p>${star(m)}</p><div class="row">${scores(m.id)}</div><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
+    out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)}</p><div class="row">${scores(m.id)}</div><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
   } else {
     const hero = movies[0], rv = data.reviews;
     const mean = n => { const r = rv.filter(x => x.username === n); return r.length ? (r.reduce((s, x) => s + x.rating, 0) / r.length).toFixed(1) : '-'; };
     const recent = [...new Set(newest('reviews').map(r => r.movieId))].map(i => movies.find(m => m.id === i)).filter(Boolean).slice(0, 6);
-    out.innerHTML = (hero ? `<section class="hero" style="background-image:url('${esc(encodeURI(hero.backdrop || hero.poster).replace(/'/g, '%27'))}')">${img(hero)}<div><h1>${esc(hero.title)}</h1><p class="meta">${esc(hero.year)}, ${esc(hero.genre)}, ${esc(hero.duration)} menit</p><div class="row">${scores(hero.id)}</div><a class="btn red" href="#movie/${hero.id}">View Details</a></div></section>` : empty('Katalog masih kosong. Lingga bisa menambahkan film di halaman Movies.'))
-      + `<h2>Recently Reviewed</h2><div class="grid">${recent.map(card).join('') || empty('Belum ada film yang diulas.')}</div><div class="stats">${[['Film', movies.length], ['Ulasan', rv.length], ['Rata-rata Lingga', mean('Lingga')], ['Rata-rata Felly', mean('Felly')], ['Wishlist', data.wishlist.length]].map(([t, v]) => `<div class="score"><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
+    out.innerHTML = (hero ? `<section class="hero" style="background-image:url('${esc(encodeURI(hero.backdrop || hero.poster).replace(/'/g, '%27'))}')">${img(hero)}<div><h1>${esc(hero.title)}</h1><p class="meta">${esc(hero.year)}, ${esc(hero.genre)}, ${esc(length(hero))}</p><div class="row">${scores(hero.id)}</div><a class="btn red" href="#movie/${hero.id}">View Details</a></div></section>` : empty('Katalog masih kosong. Lingga bisa menambahkan film di halaman Movies.'))
+      + `<h2>Recently Reviewed</h2><div class="grid">${recent.map(card).join('') || empty('Belum ada film yang diulas.')}</div><div class="stats">${[['Film', movies.length], ['Ulasan', rv.length], ['Rata-rata Lingga', mean('Lingga')], ['Rata-rata Felly', mean('Felly')], ['Wishlist', data.wishlist.length]].map(([t, v]) => `<div class="score"><b>${v}</b><span>${t}</span></div>`).join('')}</div><div class="row"><button class="red" data-a="wrapped">🎁 Wrapped Tahunan</button></div>`;
   }
 }
 
@@ -160,7 +165,7 @@ function modal(title, body, save, old = {}) {
 }
 const field = (n, label, v = '', extra = 'required') => `<label>${label}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
 const basic = m => field('title', 'Judul', m.title) + upload('poster', 'Poster (pilih dari galeri)', m.poster, true) + field('year', 'Tahun rilis', m.year, 'type="number" min="1888" max="2100" required') + field('genre', 'Genre (pisahkan dengan koma)', m.genre);
-const addWish = (id, m) => setDoc(doc(db, 'wishlist', id), { movieId: id, title: m.title, poster: m.poster, year: String(m.year), genre: m.genre, addedBy: me.uid, addedByName: me.name, createdAt: serverTimestamp() });
+const addWish = (id, m) => setDoc(doc(db, 'wishlist', id), { movieId: id, title: m.title, poster: m.poster, year: String(m.year), genre: m.genre, duration: m.duration || '', episodes: m.episodes || '', description: m.description || '', backdrop: m.backdrop || '', tmdbRating: m.tmdbRating || 0, addedBy: me.uid, addedByName: me.name, createdAt: serverTimestamp() });
 
 async function notify(id) {
   try {
@@ -190,7 +195,7 @@ function panel(title, body, onsubmit) {
 }
 async function preview(key, again) {
   const m = picked = await api({ action: 'detail', key });
-  $('#res').innerHTML = `<div class="row">${img(m)}</div><h3>${esc(m.title)} (${esc(m.year)})</h3><p>${star(m)}</p><p class="meta">${esc(m.genre)} · ${esc(m.duration || '?')} menit</p><p>${esc(m.description)}</p><div class="row">${admin() ? `<select id="st" aria-label="Status">${opts([['upcoming', 'Upcoming Watch'], ['watched', 'Watched']])}</select><button class="red" data-a="addMovie">+ Add to Movies</button>` : '<button class="red" data-a="addWishPick">+ Add to Wishlist</button>'}${again ? '<button data-a="again">Acak lagi</button>' : ''}</div>`;
+  $('#res').innerHTML = `<div class="row">${img(m)}</div><h3>${esc(m.title)} (${esc(m.year)})</h3><p>${star(m)}</p><p class="meta">${esc(m.genre)} · ${esc(length(m))}</p><p>${esc(m.description)}</p><div class="row">${admin() ? `<select id="st" aria-label="Status">${opts([['upcoming', 'Upcoming Watch'], ['watched', 'Watched']])}</select><button class="red" data-a="addMovie">+ Add to Movies</button>` : '<button class="red" data-a="addWishPick">+ Add to Wishlist</button>'}${again ? '<button data-a="again">Acak lagi</button>' : ''}</div>`;
 }
 const exists = m => data.movies.some(x => x.title.toLowerCase() === m.title.toLowerCase() && String(x.year) === m.year);
 const roll = async () => {
@@ -200,13 +205,44 @@ const roll = async () => {
   if (key) await preview(key, true); else $('#res').textContent = 'Tidak ada yang cocok, longgarkan filternya.';
 };
 const select = (n, label, list) => `<label>${label}<select name="${n}">${opts(list)}</select></label>`;
+let spinRot = 0, slides = [], slide = 0;
+function wrappedSlides(year) {
+  const rv = data.reviews.filter(r => new Date(time(r.createdAt)).getFullYear() === year);
+  const film = id => data.movies.find(m => m.id === id);
+  const seen = [...new Set(rv.map(r => r.movieId))].map(film).filter(Boolean);
+  if (!seen.length) return [`Belum ada ulasan di ${year}.`];
+  const hours = Math.round(seen.reduce((s, m) => s + (Number(m.duration) || 0) * (Number(m.episodes) || 1), 0) / 60);
+  const count = {}; seen.forEach(m => String(m.genre || '').split(',').map(g => g.trim()).filter(Boolean).forEach(g => count[g] = (count[g] || 0) + 1));
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => esc(x[0])).join('<br>') || '-';
+  const best = n => { const r = rv.filter(x => x.username === n && film(x.movieId)).sort((a, b) => b.rating - a.rating)[0]; return r ? `Juara versi ${n}<b>${esc(film(r.movieId).title)}</b>${r.rating}/10` : `${n} belum mengulas tahun ini`; };
+  const pairs = seen.map(m => { const get = n => rv.find(r => r.movieId === m.id && r.username === n)?.rating; const a = get('Lingga'), b = get('Felly'); return a && b ? { m, d: Math.abs(a - b) } : null; }).filter(Boolean).sort((a, b) => a.d - b.d);
+  return [`Cinema Wrapped<b>${year}</b>Lingga & Felly`, `Kalian menamatkan<b>${seen.length} judul</b>${rv.length} ulasan`, `Perkiraan waktu nonton<b>${hours} jam</b>`, `Genre teratas<b>${top}</b>`, best('Lingga'), best('Felly'),
+    ...(pairs.length ? [`Paling kompak<b>${esc(pairs[0].m.title)}</b>selisih ${pairs[0].d}`] : []),
+    ...(pairs.length > 1 ? [`Paling beda pendapat<b>${esc(pairs.at(-1).m.title)}</b>selisih ${pairs.at(-1).d}`] : [])];
+}
+function showSlide() {
+  dlg.innerHTML = `<div class="wrap"><div>${slides[slide]}</div></div><div class="row"><small class="meta">${slide + 1}/${slides.length}</small>${slide < slides.length - 1 ? '<button class="red" data-a="next">Lanjut</button>' : ''}<button data-a="close">Tutup</button></div>`;
+  if (!dlg.open) dlg.showModal();
+}
 const actions = {
+  wrapped() { slides = wrappedSlides(new Date().getFullYear()); slide = 0; showSlide(); },
+  next() { slide++; showSlide(); },
+  wheel() { const list = data.wishlist.slice(0, 20); if (!list.length) return toast('Wishlist masih kosong');
+    const s = 360 / list.length, colors = ['#E50920', '#252C40', '#7a1fa2', '#0f6b66'];
+    const bg = list.map((w, i) => `${colors[i % (list.length % 4 === 1 ? 3 : 4)]} ${i * s}deg ${(i + 1) * s}deg`).join(',');
+    spinRot = 0;
+    dlg.innerHTML = `<h2 style="margin:0">Roda Putar</h2><div class="pin">▼</div><div class="wheel" style="background:conic-gradient(${bg})">${list.map((w, i) => `<span style="transform:rotate(${(i + .5) * s}deg)">${i + 1}</span>`).join('')}</div><div id="res" class="row">${list.map((w, i) => `<small>${i + 1}. ${esc(w.title)}</small>`).join('')}</div><div class="row"><button class="red" data-a="spin">Putar</button><button data-a="close">Tutup</button></div>`;
+    dlg.showModal(); },
+  spin() { const list = data.wishlist.slice(0, 20), i = Math.floor(Math.random() * list.length), wheel = dlg.querySelector('.wheel'), button = dlg.querySelector('[data-a=spin]'), res = $('#res');
+    spinRot += 1800 + ((360 - (i + .5) * 360 / list.length - spinRot % 360) + 360) % 360;
+    button.disabled = true; wheel.style.transform = `rotate(${spinRot}deg)`;
+    setTimeout(() => { button.disabled = false; res.innerHTML = `<h2 style="margin:0">🎬 ${i + 1}. ${esc(list[i].title)}</h2>`; }, 4100); },
   find() { panel('Add Movie', '<form><input name="q" type="search" placeholder="Ketik judul film / drama" aria-label="Judul" required><button class="red">Cari</button></form><button class="ghost" data-a="movie">Isi manual</button>', async v => {
     $('#res').textContent = 'Mencari...';
     const list = await api({ action: 'search', ...v });
     $('#res').innerHTML = list.map(m => `<div class="row"><button data-a="pick" data-id="${esc(m.key)}">${esc(m.title)} (${esc(m.year)}) ${star(m)}</button></div>`).join('') || 'Tidak ditemukan.'; }); },
   pick: key => preview(key),
-  surprise() { panel('Surprise Me', '<form>' + select('country', 'Asal', [['KR', 'Drama Korea'], ['JP', 'Drama Jepang'], ['CN', 'Drama China'], ['', 'Semua negara']]) + select('type', 'Jenis', [['tv', 'Serial drama'], ['movie', 'Film']]) + select('genre', 'Genre', [['romance', 'Romance'], ['18', 'Drama'], ['35', 'Komedi'], ['9648', 'Misteri'], ['', 'Semua genre']]) + select('length', 'Durasi (per episode untuk serial)', [['', 'Bebas'], ['0-45', 'Sampai 45 menit'], ['45-75', '45–75 menit'], ['75-120', '75–120 menit'], ['120-300', 'Lebih dari 2 jam']]) + '<button class="red">Pilihkan acak</button></form>', roll); },
+  surprise() { panel('Surprise Me', '<form>' + select('country', 'Asal', [['KR', 'Drama Korea'], ['JP', 'Drama Jepang'], ['CN', 'Drama China'], ['', 'Semua negara']]) + select('type', 'Jenis', [['tv', 'Serial drama'], ['movie', 'Film']]) + select('genre', 'Genre', [['romance', 'Romance'], ['18', 'Drama'], ['35', 'Komedi'], ['9648', 'Misteri'], ['', 'Semua genre']]) + select('mood', 'Suasana', [['', 'Biasa / bebas'], ['sedih', '😭 Sedih bikin nangis'], ['bahagia', '😊 Ringan & bahagia'], ['manis', '🥰 Manis, cinta pertama'], ['lucu', '😂 Lucu'], ['healing', '🌿 Healing'], ['tegang', '😰 Tegang'], ['balas', '🔥 Balas dendam'], ['sekolah', '🎒 Anak sekolah'], ['kantor', '💼 Cinta di kantor'], ['waktu', '⏳ Lintas waktu'], ['fantasi', '✨ Fantasi'], ['sejarah', '🏯 Kerajaan / sejarah'], ['medis', '🏥 Rumah sakit']]) + select('length', 'Durasi (per episode untuk serial)', [['', 'Bebas'], ['0-45', 'Sampai 45 menit'], ['45-75', '45–75 menit'], ['75-120', '75–120 menit'], ['120-300', 'Lebih dari 2 jam']]) + '<button class="red">Pilihkan acak</button></form>', roll); },
   again: roll,
   async addMovie() { if (exists(picked)) throw new Error('Film sudah ada di katalog');
     const { key, ...m } = picked;
@@ -217,7 +253,7 @@ const actions = {
   logout: () => signOut(auth),
   close: () => dlg.close(),
   movie(id) { const m = data.movies.find(x => x.id === id) || {};
-    modal(id ? 'Edit Movie' : 'Add Movie', basic(m) + upload('backdrop', 'Backdrop (opsional)', m.backdrop) + field('duration', 'Durasi (menit)', m.duration, 'type="number" min="1" required') + `<label>Deskripsi<textarea name="description">${esc(m.description)}</textarea></label><label>Status<select name="status">${opts([['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], m.status)}</select></label>`,
+    modal(id ? 'Edit Movie' : 'Add Movie', basic(m) + upload('backdrop', 'Backdrop (opsional)', m.backdrop) + field('duration', 'Durasi (menit)', m.duration, 'type="number" min="1"') + field('episodes', 'Jumlah episode (khusus serial)', m.episodes, 'type="number" min="1"') + `<label>Deskripsi<textarea name="description">${esc(m.description)}</textarea></label><label>Status<select name="status">${opts([['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], m.status)}</select></label>`,
       v => id ? updateDoc(doc(db, 'movies', id), v) : setDoc(doc(collection(db, 'movies')), { ...v, createdBy: me.uid, createdAt: serverTimestamp() }), m); },
   review(id) { const rid = `${id}_${me.uid}`, r = data.reviews.find(x => x.id === rid);
     modal('Write a Review', `<output class="big">${r?.rating || 8}/10</output><input type="range" name="rating" min="1" max="10" value="${r?.rating || 8}" aria-label="Rating" oninput="this.previousElementSibling.value=this.value+'/10'"><label>Catatan pribadi<textarea name="note" maxlength="900" required>${esc(r?.note)}</textarea></label><label>Alasan rating<textarea name="reason" maxlength="900" required>${esc(r?.reason)}</textarea></label>`,
@@ -231,7 +267,7 @@ const actions = {
   async wishThis(id) { await addWish(id, data.movies.find(m => m.id === id)); toast('Masuk wishlist'); },
   async watched(id) { const w = data.wishlist.find(x => x.id === id), b = writeBatch(db), mid = w.movieId;
     if (data.movies.some(m => m.id === mid)) b.update(doc(db, 'movies', mid), { status: 'watched' });
-    else b.set(doc(db, 'movies', mid), { title: w.title, poster: w.poster, year: w.year, genre: w.genre, backdrop: '', duration: '', description: '', status: 'watched', createdBy: me.uid, createdAt: serverTimestamp() });
+    else b.set(doc(db, 'movies', mid), { title: w.title, poster: w.poster, year: w.year, genre: w.genre, backdrop: w.backdrop || '', duration: w.duration || '', episodes: w.episodes || '', description: w.description || '', tmdbRating: w.tmdbRating || 0, status: 'watched', createdBy: me.uid, createdAt: serverTimestamp() });
     b.delete(doc(db, 'wishlist', id)); await b.commit(); toast('Dipindahkan ke Movies. Lengkapi durasi lewat Edit.'); },
   async delWish(id) { if (confirm('Hapus dari wishlist?')) await deleteDoc(doc(db, 'wishlist', id)); },
   async delReview(id) { if (confirm('Hapus ulasanmu?')) await deleteDoc(doc(db, 'reviews', id)); },
