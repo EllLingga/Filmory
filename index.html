@@ -55,6 +55,9 @@ main,.plan,form,label,select,input,textarea{min-width:0;max-width:100%}form{grid
 .days{grid-template-columns:repeat(6,minmax(0,1fr))}.pads{grid-template-columns:repeat(2,minmax(0,1fr))}
 .day>span{max-width:100%}.day>span:not(.clip){display:flex;flex-wrap:wrap}.day>span svg{width:21px;height:21px}
 nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74rem,3.4vw,1rem)}
+.skel.ph{border:0}.skel.line{height:14px;margin-top:8px;border-radius:4px}.skel.short{width:60%}
+.skel{animation:shine 1.3s linear infinite;background:linear-gradient(100deg,#151A29 40%,#2b3350 50%,#151A29 60%) 0 0/250% 100%}@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+.av{display:inline-block;font-size:.75rem;color:#ffd35a}@media(prefers-reduced-motion:reduce){.skel{animation:none}}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
 <main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
@@ -108,7 +111,9 @@ const rate = (id, n) => revs(id).find(r => r.username === n)?.rating;
 const scores = id => ['Lingga', 'Felly'].map(n => `<div class="score"><b>${rate(id, n) ?? '-'}</b><span>${n}</span></div>`).join('');
 const img = m => m.poster ? `<img src="${esc(m.poster)}" alt="Poster ${esc(m.title)}" loading="lazy">` : '<div class="ph"></div>';
 const length = m => [m.episodes && `${m.episodes} eps`, m.duration && `${m.duration} mnt`].filter(Boolean).join(' · ');
-const card = m => `<a class="film" href="#movie/${m.id}">${img(m)}<h3>${esc(m.title)}</h3><div class="meta small">${[esc(m.year), esc(length(m))].filter(Boolean).join(' · ')}</div><div class="small">${m.tmdbRating ? `<b class="gold">★ ${esc(m.tmdbRating)}</b> · ` : ''}L ${rate(m.id, 'Lingga') ?? '-'} · F ${rate(m.id, 'Felly') ?? '-'}</div></a>`;
+const AV = { headset: 'Wajib headset', layar: 'Wajib layar gede', dua: 'Headset + layar gede' };
+const avTag = m => AV[m.av] ? `<span class="av">${icon(m.av === 'layar' ? 'M3 5h18v12H3zM9 21h6M12 17v4' : 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z')} ${AV[m.av]}</span>` : '';
+const card = m => `<a class="film" href="#movie/${m.id}">${img(m)}<h3>${esc(m.title)}</h3><div class="meta small">${[esc(m.year), esc(length(m))].filter(Boolean).join(' · ')}</div><div class="small">${m.tmdbRating ? `<b class="gold">★ ${esc(m.tmdbRating)}</b> · ` : ''}L ${rate(m.id, 'Lingga') ?? '-'} · F ${rate(m.id, 'Felly') ?? '-'}</div>${avTag(m)}</a>`;
 const empty = t => `<div class="empty">${t}</div>`;
 const opts = (list, v) => list.map(([val, t]) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
 const genres = () => [...new Set((data.movies || []).flatMap(m => m.genre.split(',').map(g => g.trim())))].filter(Boolean).sort();
@@ -132,7 +137,7 @@ function shell() {
 
 function render() {
   const out = $('#out'); if (!out) return;
-  if (!['movies', 'reviews', 'wishlist'].every(k => data[k])) return out.innerHTML = '<div class="skel hero"></div>';
+  if (!['movies', 'reviews', 'wishlist'].every(k => data[k])) return out.innerHTML = `<div class="grid" role="status" aria-label="Memuat data">${'<div><div class="skel ph"></div><div class="skel line"></div><div class="skel line short"></div></div>'.repeat(6)}</div>`;
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   const q = f.q.toLowerCase(), match = m => m.title.toLowerCase().includes(q);
   const movies = newest('movies').sort((a, b) => time(b.createdAt) - time(a.createdAt));
@@ -145,12 +150,12 @@ function render() {
   } else if (page === 'reviews') {
     out.innerHTML = newest('reviews').filter(r => !f.user || r.username === f.user).map(review).join('') || empty('Belum ada ulasan. Buka sebuah film lalu tulis ulasan pertama.');
   } else if (page === 'wishlist') {
-    out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film">${img(w)}<h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}</div><div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
+    out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film">${img(w)}<h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}<br>Menunggu ${Math.max(0, Math.floor((Date.now() - time(w.createdAt)) / 864e5))} hari</div>${avTag(w)}<div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
   } else if (page === 'calendar') {
     out.innerHTML = planner();
   } else if (page === 'movie') {
     const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
-    out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)}</p><div class="row">${scores(m.id)}</div><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
+    out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)} ${avTag(m)}</p><div class="row">${scores(m.id)}</div><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${m.title} ${m.year} trailer`)}">Tonton Trailer</a><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
   } else {
     const hero = movies[0], rv = data.reviews;
     const mean = n => { const r = rv.filter(x => x.username === n); return r.length ? (r.reduce((s, x) => s + x.rating, 0) / r.length).toFixed(1) : '-'; };
@@ -181,8 +186,8 @@ function modal(title, body, save, old = {}) {
   dlg.showModal();
 }
 const field = (n, label, v = '', extra = 'required') => `<label>${label}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
-const basic = m => field('title', 'Judul', m.title) + upload('poster', 'Poster (pilih dari galeri)', m.poster, true) + field('year', 'Tahun rilis', m.year, 'type="number" min="1888" max="2100" required') + field('genre', 'Genre (pisahkan dengan koma)', m.genre);
-const addWish = (id, m) => setDoc(doc(db, 'wishlist', id), { movieId: id, title: m.title, poster: m.poster, year: String(m.year), genre: m.genre, duration: m.duration || '', episodes: m.episodes || '', description: m.description || '', backdrop: m.backdrop || '', tmdbRating: m.tmdbRating || 0, addedBy: me.uid, addedByName: me.name, createdAt: serverTimestamp() });
+const basic = m => field('title', 'Judul', m.title) + upload('poster', 'Poster (pilih dari galeri)', m.poster, true) + field('year', 'Tahun rilis', m.year, 'type="number" min="1888" max="2100" required') + field('genre', 'Genre (pisahkan dengan koma)', m.genre) + `<label>Audio/Visual Experience<select name="av">${opts([['', 'Biasa'], ...Object.entries(AV)], m.av || '')}</select></label>`;
+const addWish = (id, m) => setDoc(doc(db, 'wishlist', id), { movieId: id, title: m.title, poster: m.poster, year: String(m.year), genre: m.genre, av: m.av || '', duration: m.duration || '', episodes: m.episodes || '', description: m.description || '', backdrop: m.backdrop || '', tmdbRating: m.tmdbRating || 0, addedBy: me.uid, addedByName: me.name, createdAt: serverTimestamp() });
 
 async function notify(id) {
   try {
@@ -263,6 +268,21 @@ function planner() {
   return `<section class="plan"><h1>${STICK.cat[1].replace('<svg', '<svg width="44" height="44"')} Rencana Nonton</h1><div class="row top"><button data-a="month" data-id="-1" aria-label="Bulan sebelumnya">${icon("M15 4L7 12L16 20M15 5L8 12")}</button><h2>${calMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2><button data-a="month" data-id="1" aria-label="Bulan berikutnya">${icon("M9 4L17 12L8 20M9 5L16 12")}</button></div><div class="days">${cells}</div><div class="pads"><button class="pad" data-a="memo" data-id="todo"><b>To do :</b>${esc(month.todo)}</button><button class="pad" data-a="memo" data-id="notes"><b>Notes :</b>${esc(month.notes)}</button></div></section>`;
 }
 const calRef = id => ref(db, 'calendar/' + id);
+async function tear(id) {
+  const card = document.querySelector(`[data-a="watched"][data-id="${id}"]`)?.closest('.film');
+  if (!card?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = card.getBoundingClientRect(), edge = '50% 0,46% 12%,53% 25%,47% 38%,54% 50%,46% 63%,53% 76%,47% 88%,50% 100%';
+  const halves = [[`0 0,${edge},0 100%`, -1], [`100% 0,${edge},100% 100%`, 1]].map(([shape, side]) => {
+    const half = card.cloneNode(true);
+    half.style.cssText = `position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;margin:0;z-index:8;pointer-events:none;clip-path:polygon(${shape})`;
+    document.body.append(half);
+    return { half, side };
+  });
+  card.style.visibility = 'hidden';
+  await Promise.all(halves.map(({ half, side }) => half.animate([{ transform: 'none' }, { transform: `translateX(${side * 8}px) rotate(${side * 3}deg)`, offset: .35 }, { transform: `translate(${side * 70}px, 90px) rotate(${side * 18}deg)`, opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' }).finished));
+  halves.forEach(x => x.half.remove());
+  card.style.visibility = '';
+}
 const actions = {
   month(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(n), 1); render(); },
   day(id) { const e = data.calendar?.[id] || {}, titles = [...new Set([...data.wishlist, ...data.movies].map(m => m.title).concat(e.film || []))].filter(Boolean).sort();
@@ -311,8 +331,9 @@ const actions = {
     return addWish(doc(collection(db, 'wishlist')).id, v); }); },
   async wishThis(id) { await addWish(id, data.movies.find(m => m.id === id)); toast('Masuk wishlist'); },
   async watched(id) { const w = data.wishlist.find(x => x.id === id), b = writeBatch(db), mid = w.movieId;
+    await tear(id);
     if (data.movies.some(m => m.id === mid)) b.update(doc(db, 'movies', mid), { status: 'watched' });
-    else b.set(doc(db, 'movies', mid), { title: w.title, poster: w.poster, year: w.year, genre: w.genre, backdrop: w.backdrop || '', duration: w.duration || '', episodes: w.episodes || '', description: w.description || '', tmdbRating: w.tmdbRating || 0, status: 'watched', createdBy: me.uid, createdAt: serverTimestamp() });
+    else b.set(doc(db, 'movies', mid), { title: w.title, poster: w.poster, year: w.year, genre: w.genre, backdrop: w.backdrop || '', duration: w.duration || '', episodes: w.episodes || '', av: w.av || '', description: w.description || '', tmdbRating: w.tmdbRating || 0, status: 'watched', createdBy: me.uid, createdAt: serverTimestamp() });
     b.delete(doc(db, 'wishlist', id)); await b.commit(); toast('Dipindahkan ke Movies. Lengkapi durasi lewat Edit.'); },
   async delWish(id) { if (confirm('Hapus dari wishlist?')) await deleteDoc(doc(db, 'wishlist', id)); },
   async delReview(id) { if (confirm('Hapus ulasanmu?')) await deleteDoc(doc(db, 'reviews', id)); },
