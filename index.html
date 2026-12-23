@@ -50,8 +50,14 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;color:var(--mut)}
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{display:flex;align-items:center;background:#fdf3e4;border-radius:8px;padding:4px}.pick svg{width:34px;height:34px}.pick input{min-height:0;width:18px;height:18px;margin-right:4px}
 .person{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.person img{width:54px;height:54px;border-radius:50%;object-fit:cover}
 nav{overflow-x:auto;gap:14px;font-size:.92rem;white-space:nowrap}
+.ico{width:1.3em;height:1.3em;vertical-align:-.25em}
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+main,.plan,form,label,select,input,textarea{min-width:0;max-width:100%}form{grid-template-columns:minmax(0,1fr)}dialog{overflow-x:hidden}
+.days{grid-template-columns:repeat(6,minmax(0,1fr))}.pads{grid-template-columns:repeat(2,minmax(0,1fr))}
+.day>span{max-width:100%}.day>span:not(.clip){display:flex;flex-wrap:wrap}.day>span svg{width:21px;height:21px}
+nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74rem,3.4vw,1rem)}
 </style></head>
-<body><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a><a href="#follow">Idola</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a><a href="#follow">Idola</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
 <main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -239,16 +245,16 @@ function showSlide() {
   dlg.innerHTML = `<div class="wrap"><div>${slides[slide]}</div></div><div class="row"><small class="meta">${slide + 1}/${slides.length}</small>${slide < slides.length - 1 ? '<button class="red" data-a="next">Lanjut</button>' : ''}<button data-a="close">Tutup</button></div>`;
   if (!dlg.open) dlg.showModal();
 }
-const face = '<circle cx="15" cy="21" r="2" fill="#4a2f28"/><circle cx="25" cy="21" r="2" fill="#4a2f28"/><path d="M17 25q3 3 6 0" fill="none"/>';
-const sticker = body => `<svg viewBox="0 0 40 40" stroke="#4a2f28" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const sticker = (color, shade, lines) => `<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#pencil)"><path d="${shade}" stroke="${color}" stroke-width="3.2" opacity=".65"/><path d="${lines}" stroke="#3f3a39" stroke-width="1.3"/><path d="${lines}" stroke="#3f3a39" stroke-width=".6" opacity=".6" transform="rotate(2.5 20 20) translate(.4 -.3)"/></g></svg>`;
 const STICK = {
-  popcorn: ['Popcorn', sticker('<path fill="#fff1b8" d="M8 15q-3-8 6-7q3-7 10-2q9-3 8 9z"/><path fill="#ff8f8f" d="M8 15h24l-4 22H12z"/>' + face)],
-  love: ['Sayang', sticker('<path fill="#ff9fb8" d="M20 36C-6 19 8 1 20 12C32 1 46 19 20 36z"/>' + face)],
-  star: ['Seru', sticker('<path fill="#ffd966" d="M20 2l6 11 12 3-8 9 1 13-11-5-11 5 1-13-8-9 12-3z"/>' + face)],
-  cry: ['Nangis', sticker('<path fill="#a8d8ff" d="M20 3Q39 27 29 34q-9 6-18 0Q1 27 20 3z"/>' + face)],
-  moon: ['Begadang', sticker('<path fill="#d9c8ff" d="M26 3A18 18 0 1 0 37 29Q19 27 26 3z"/><path fill="none" d="M10 20q3 2 5 0M17 27h5"/>')],
-  cat: ['Meong', sticker('<path fill="#ffc98b" d="M6 4l9 7h10l9-7v22q-2 11-14 11T6 26z"/>' + face)]
+  popcorn: ['Popcorn', sticker('#e8796f', 'M13 21l2 13M20 20v15M27 21l-2 13', 'M9 16L13 36L28 35L31 16L9 17M10 16C5 13 8 7 13 9C13 3 21 3 22 7C26 3 33 7 30 11C35 12 34 16 30 16M16 25h.3M24 25h.3M18 29q2 2 4 0')],
+  love: ['Sayang', sticker('#ee8aa0', 'M9 16l7-6M10 22l14-12M15 27l17-15M21 30l9-8', 'M20 35C11 28 4 22 5 14C6 6 16 5 20 13C23 5 35 5 35 15C35 23 28 28 19 36M14 18h.3M25 18h.3M16 23q4 4 8-1')],
+  star: ['Seru', sticker('#eab93c', 'M14 18l7-6M13 25l13-12M17 28l12-11M18 32l5-4', 'M20 3L25 14L37 15L28 23L32 35L20 29L9 36L12 23L3 15L15 14L20 4M16 20h.3M24 20h.3M17 24q3 3 6 0')],
+  cry: ['Nangis', sticker('#6fa8d6', 'M12 28l5-7M16 32l12-15M23 33l7-9', 'M21 4C16 13 8 20 9 27C10 39 31 39 31 26C31 19 25 13 20 4M15 24l3 1M26 24l-3 1M16 31q4-4 8 0M15 27v4M26 27v4')],
+  moon: ['Begadang', sticker('#a78fd0', 'M8 20l5-3M9 27l8-6M15 32l9-7M24 33l6-5', 'M26 4C13 3 4 12 5 22C6 37 29 41 36 28C25 33 15 24 18 15C19 10 22 6 27 4M10 21q2 2 4 0M27 9h6l-6 6h7')],
+  cat: ['Meong', sticker('#d89a62', 'M10 16l3-5M28 12l3 5M11 31l6-5M25 32l5-5', 'M7 18L8 5L16 11Q20 9 25 11L33 5L33 19C39 40 2 40 7 17M14 22h.3M26 22h.3M18 25l2 2l2-2M20 27q-2 3-5 1M20 27q2 3 5 1M3 24l8 2M3 30l8-2M37 24l-8 2M37 30l-8-2')]
 };
+const icon = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#pencil)"><path d="${d}"/></g></svg>`;
 let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const pad2 = n => String(n).padStart(2, '0');
 const ym = () => `${calMonth.getFullYear()}-${pad2(calMonth.getMonth() + 1)}`;
@@ -257,8 +263,8 @@ function planner() {
   const cal = data.calendar || {}, key = ym(), month = cal[key] || {}, today = new Date().toDateString();
   const count = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
   const cells = Array.from({ length: count }, (_, i) => { const d = new Date(calMonth.getFullYear(), calMonth.getMonth(), i + 1), id = `${key}-${pad2(i + 1)}`, e = cal[id] || {};
-    return `<button class="day ${d.toDateString() === today ? 'now' : ''}" data-a="day" data-id="${id}"><b>${i + 1} <small>${d.toLocaleDateString('id-ID', { weekday: 'short' })}</small></b><span>${stickers(e)}</span>${e.film ? `<span class="clip">🎬 ${esc(e.film)}</span>` : ''}${e.note ? `<span class="clip">${esc(e.note)}</span>` : ''}</button>`; }).join('');
-  return `<section class="plan"><h1>${STICK.cat[1].replace('<svg', '<svg width="44" height="44"')} Rencana Nonton</h1><div class="row top"><button data-a="month" data-id="-1" aria-label="Bulan sebelumnya">◀</button><h2>${calMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2><button data-a="month" data-id="1" aria-label="Bulan berikutnya">▶</button></div><div class="days">${cells}</div><div class="pads"><button class="pad" data-a="memo" data-id="todo"><b>To do :</b>${esc(month.todo)}</button><button class="pad" data-a="memo" data-id="notes"><b>Notes :</b>${esc(month.notes)}</button></div></section>`;
+    return `<button class="day ${d.toDateString() === today ? 'now' : ''}" data-a="day" data-id="${id}"><b>${i + 1} <small>${d.toLocaleDateString('id-ID', { weekday: 'short' })}</small></b><span>${stickers(e)}</span>${e.film ? `<span class="clip">${icon("M4 9h16v11H4zM4 9l1-5l15 2l-1 3M9 5l2 4M14 6l2 3")} ${esc(e.film)}</span>` : ''}${e.note ? `<span class="clip">${esc(e.note)}</span>` : ''}</button>`; }).join('');
+  return `<section class="plan"><h1>${STICK.cat[1].replace('<svg', '<svg width="44" height="44"')} Rencana Nonton</h1><div class="row top"><button data-a="month" data-id="-1" aria-label="Bulan sebelumnya">${icon("M15 4L7 12L16 20M15 5L8 12")}</button><h2>${calMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2><button data-a="month" data-id="1" aria-label="Bulan berikutnya">${icon("M9 4L17 12L8 20M9 5L16 12")}</button></div><div class="days">${cells}</div><div class="pads"><button class="pad" data-a="memo" data-id="todo"><b>To do :</b>${esc(month.todo)}</button><button class="pad" data-a="memo" data-id="notes"><b>Notes :</b>${esc(month.notes)}</button></div></section>`;
 }
 const calRef = id => ref(db, 'calendar/' + id);
 const actions = {
