@@ -437,7 +437,7 @@ function settingsPage(out) {
   if ($('#prof')) return;
   if (!data.profiles) return;
   const p = prof(me.uid);
-  out.innerHTML = `<div class="login"><h1>Pengaturan</h1><div class="row">${face(me.uid)}${p.photo ? '<button data-a="noPhoto">Hapus foto</button>' : ''}</div><form id="prof"><label>Foto profil<input type="file" name="photo" accept="image/*"></label><label>Nama panggilan<input name="nick" maxlength="20" value="${esc(nick(me.uid))}" required></label><label>Bio<input name="bio" maxlength="80" value="${esc(p.bio)}"></label><button class="red">Simpan</button></form><h2>Gaya chat</h2><div class="row">${Object.entries(STYLES).map(([k, name]) => `<button class="${chatStyle() === k ? 'red' : ''}" data-a="setStyle" data-id="${k}">${name}</button>`).join('')}</div><div class="row"><button data-a="sound">Suara proyektor: ${soundOn() ? 'Aktif' : 'Mati'}</button><button data-a="testPush">Tes notifikasi</button></div><p id="pushInfo" class="meta"></p></div>`;
+  out.innerHTML = `<div class="login"><h1>Pengaturan</h1><div class="row">${face(me.uid)}${p.photo ? '<button data-a="noPhoto">Hapus foto</button>' : ''}</div><form id="prof"><label>Foto profil<input type="file" name="photo" accept="image/*"></label><label>Nama panggilan<input name="nick" maxlength="20" value="${esc(nick(me.uid))}" required></label><label>Bio<input name="bio" maxlength="80" value="${esc(p.bio)}"></label><button class="red">Simpan</button></form><h2>Gaya chat</h2><div class="row">${Object.entries(STYLES).map(([k, name]) => `<button class="${chatStyle() === k ? 'red' : ''}" data-a="setStyle" data-id="${k}">${name}</button>`).join('')}</div><div class="row"><button data-a="sound">Suara proyektor: ${soundOn() ? 'Aktif' : 'Mati'}</button></div></div>`;
   $('#prof').onsubmit = async e => { e.preventDefault(); try { const v = Object.fromEntries(new FormData(e.target)), change = { nick: v.nick.trim(), bio: v.bio.trim() };
     if (v.photo.size) change.photo = await shrink(v.photo, 320, 60000);
     await update(ref(db, 'profiles/' + me.uid), change); toast('Tersimpan'); $('#out').innerHTML = ''; render(); } catch (x) { fail(x); } };
@@ -568,14 +568,6 @@ function registerApp() {
 }
 const push_ = kind => api({ action: 'notify', kind }).catch(console.warn);
 const actions = {
-  async testPush() {
-    const info = $('#pushInfo'), other = Object.keys(UIDS).find(u => u !== me.uid);
-    info.textContent = 'Mengecek... tutup aplikasi di HP pasangan dulu.';
-    registerApp();
-    const mine = window.AndroidApp ? (window.AndroidApp.getToken() ? 'HP ini terdaftar.' : 'HP ini gagal terdaftar ke Firebase.') : 'Dibuka lewat browser (HP ini tidak menerima notifikasi).';
-    try { const r = await api({ action: 'notify', kind: 'chat' }); info.textContent = `${mine} ${r.status || 'Worker masih versi lama, deploy worker.js.'}`; }
-    catch (e) { info.textContent = `${mine} Worker menolak: ${e.message}`; }
-  },
   record,
   stopRecord(mode) { if (!recorder) return; recorder.keep = mode === 'send'; recorder.stop(); },
   async play(id) { if (playing === id && !player.paused) return player.pause(); if (playing !== id) { playing = id; player.src = data.chat[id].audio; } await player.play(); },
