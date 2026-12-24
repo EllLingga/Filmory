@@ -71,17 +71,15 @@ nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74re
 .liked{position:absolute;bottom:-12px;left:8px;min-height:0;padding:1px 6px;background:#262626;border:2px solid #000;border-radius:12px;color:#ff3040}.msg:has(.liked){margin-bottom:16px}
 .undo{min-height:0;padding:2px;border:0;background:none;color:#555;font-size:.7rem}
 #send{margin:8px 10px calc(8px + env(safe-area-inset-bottom));padding:4px 6px 4px 12px;border:1px solid #333;border-radius:26px;grid-template-columns:none}#send input[name=text]{flex:1;border:0;background:none;padding:6px}#send button{border:0;background:none;color:#4f8cff;font-weight:600;padding:6px 10px}.photo{display:block;color:#fff;cursor:pointer}
-.rack{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;padding:0 8px;background:repeating-linear-gradient(#0000 0 196px,#6b4a32 196px 208px)}
-.rack .spine{width:38px;height:196px;margin-bottom:12px;padding:8px 2px;flex-direction:column;justify-content:flex-start;gap:8px;border:2px solid #0008;border-radius:4px}.spine:active{translate:0 -10px}
-.spine span{writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-height:155px}.spine .dot{width:9px;height:9px;flex:none;border-radius:50%;background:#ffc93c}.spine .dot.watched{background:#2fd06b}
-.c0{background:#8d2f3f}.c1{background:#255a78}.c2{background:#4d6b39}.c3{background:#6a4588}.c4{background:#94622a}.fc{display:block;text-align:center}.bubble .fc{width:150px}.fc img{margin:0 auto 6px;max-height:240px;border-radius:8px}
+.fc{display:block;text-align:center}.bubble .fc{width:150px}.fc img{margin:0 auto 6px;max-height:240px;border-radius:8px}
 .dm.t1{background:#14213d}.dm.t2{background:#2b1b2f}.dm.t3{background:#10261c}.dm.t4{background:#fdf3e4;color:#4a2f28}.t4 .bubble{color:#fff}.t4 .bubble:not(.mine .bubble){background:#6b4a42}.t4 .dmtop button,.t4 .photo,.t4 #send input,.t4 .film-btn{color:#4a2f28}
 .quote{display:block;border-left:3px solid #fff8;padding-left:6px;opacity:.8}.tools{display:flex;gap:4px;margin-bottom:8px}.tools.mine{justify-content:flex-end}.tools button{min-height:32px;padding:3px 10px;font-size:.8rem;background:#333}
 #pinned{justify-content:flex-start;border-width:0 0 1px;border-radius:0;font-size:.85rem;overflow:hidden;white-space:nowrap}#replybar:not([hidden]){display:flex;justify-content:space-between;align-items:center;padding:4px 14px;font-size:.8rem}.typing{color:#2fd06b}
 .avbtn.new::after{content:attr(data-n);width:auto;min-width:18px;height:18px;top:2px;right:-2px;padding:0 4px;color:#fff;font:600 11px/18px Barlow,sans-serif;text-align:center;border-radius:9px}
 #notice{display:block;margin:10px 4vw 0;padding:10px 14px;border:1px solid #ff3040;border-left-width:6px;border-radius:8px;background:var(--card)}
+.prize{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.prize img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 8px #0009)}button:disabled{opacity:.4}
 </style></head>
-<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><span id="who"></span><button class="avbtn" data-a="menu" aria-label="Menu profil" aria-haspopup="true"><i id="ava"></i></button><div id="menu" hidden><a href="#chat">Pesan <b id="unread" hidden></b></a><a href="#settings">Pengaturan</a><button data-a="logout">Keluar</button></div></div></header>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><span id="who"></span><button class="avbtn" data-a="menu" aria-label="Menu profil" aria-haspopup="true"><i id="ava"></i></button><div id="menu" hidden><a href="#chat">Pesan <b id="unread" hidden></b></a><a href="#reward">Reward</a><a href="#settings">Pengaturan</a><button data-a="logout">Keluar</button></div></div></header>
 <a id="notice" href="#chat" hidden></a><main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -149,7 +147,7 @@ function shell() {
   document.querySelectorAll('nav a').forEach(a => a.className = a.hash === '#' + page ? 'on' : '');
   const search = '<input data-f="q" type="search" placeholder="Cari judul" aria-label="Cari judul">';
   const bars = {
-    movies: `<h1>Movies</h1><div class="row">${search}<select data-f="genre" aria-label="Genre">${opts([['', 'Semua genre'], ...genres().map(g => [g, g])], f.genre)}</select><select data-f="status" aria-label="Status">${opts([['', 'Semua status'], ['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], f.status)}</select><select data-f="sort" aria-label="Urutkan">${opts([['new', 'Terbaru ditambahkan'], ['rating', 'Rating tertinggi'], ['review', 'Ulasan terbaru']], f.sort)}</select>${admin() ? '<button class="red" data-a="find">Add Movie</button>' : ''}<button data-a="surprise">Surprise Me</button><button data-a="shelf">Rak DVD / Poster</button></div>`,
+    movies: `<h1>Movies</h1><div class="row">${search}<select data-f="genre" aria-label="Genre">${opts([['', 'Semua genre'], ...genres().map(g => [g, g])], f.genre)}</select><select data-f="status" aria-label="Status">${opts([['', 'Semua status'], ['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], f.status)}</select><select data-f="sort" aria-label="Urutkan">${opts([['new', 'Terbaru ditambahkan'], ['rating', 'Rating tertinggi'], ['review', 'Ulasan terbaru']], f.sort)}</select>${admin() ? '<button class="red" data-a="find">Add Movie</button>' : ''}<button data-a="surprise">Surprise Me</button></div>`,
     reviews: `<h1>Reviews</h1><div class="row"><select data-f="user" aria-label="Pengulas">${opts([['', 'All Reviews'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select></div>`,
     wishlist: `<h1>Wishlist</h1><div class="row">${search}<select data-f="user" aria-label="Ditambahkan oleh">${opts([['', 'Semua'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select><button class="red" data-a="wish">Add to Wishlist</button><button data-a="wheel">🎡 Roda Putar</button></div>`
   };
@@ -161,6 +159,7 @@ function shell() {
 function render() {
   const out = $('#out'); if (!out) return;
   if (!['movies', 'reviews', 'wishlist'].every(k => data[k])) return out.innerHTML = `<div class="grid" role="status" aria-label="Memuat data">${'<div><div class="skel ph"></div><div class="skel line"></div><div class="skel line short"></div></div>'.repeat(6)}</div>`;
+  earn();
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   const q = f.q.toLowerCase(), match = m => m.title.toLowerCase().includes(q);
   const movies = newest('movies').sort((a, b) => time(b.createdAt) - time(a.createdAt));
@@ -169,7 +168,7 @@ function render() {
     const avg = m => { const r = revs(m.id); return r.length ? r.reduce((s, x) => s + x.rating, 0) / r.length : 0; };
     let list = movies.filter(m => match(m) && (!f.genre || m.genre.includes(f.genre)) && (!f.status || m.status === f.status));
     if (f.sort !== 'new') list.sort((a, b) => f.sort === 'rating' ? avg(b) - avg(a) : last(b) - last(a));
-    out.innerHTML = shelf && list.length ? `<div class="rack">${list.map(m => `<button class="spine c${[...String(m.genre)].reduce((n, c) => n + c.charCodeAt(0), 0) % 5}" data-a="spine" data-id="${m.id}"><i class="dot ${m.status}"></i><span>${esc(m.title)}</span></button>`).join('')}</div>` : `<div class="grid">${list.map(card).join('') || empty('Belum ada film yang cocok.')}</div>`;
+    out.innerHTML = `<div class="grid">${list.map(card).join('') || empty('Belum ada film yang cocok.')}</div>`;
   } else if (page === 'reviews') {
     out.innerHTML = newest('reviews').filter(r => !f.user || r.username === f.user).map(review).join('') || empty('Belum ada ulasan. Buka sebuah film lalu tulis ulasan pertama.');
   } else if (page === 'wishlist') {
@@ -180,6 +179,8 @@ function render() {
     chatPage(out);
   } else if (page === 'settings') {
     settingsPage(out);
+  } else if (page === 'reward') {
+    rewardPage(out);
   } else if (page === 'movie') {
     const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
     out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)} ${avTag(m)}</p><div class="row">${scores(m.id)}</div><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${m.title} ${m.year} trailer`)}">Tonton Trailer</a><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
@@ -357,7 +358,7 @@ function settingsPage(out) {
     await update(ref(db, 'profiles/' + me.uid), change); toast('Tersimpan'); $('#out').innerHTML = ''; render(); } catch (x) { fail(x); } };
 }
 addEventListener('click', e => { if (!e.target.closest('.me') || e.target.closest('#menu a')) $('#menu').hidden = true; });
-let shelf = false, replying = null, sel = null, typingTimer, tapTimer;
+let replying = null, sel = null, typingTimer, tapTimer;
 const snippet = m => m.text || (m.film ? 'Kartu film' : 'Foto');
 const filmCard = id => { const m = [...data.movies, ...data.wishlist].find(x => x.id === id); return m ? `<a class="fc" href="${data.movies.includes(m) ? '#movie/' + esc(id) : '#wishlist'}">${img(m)}<b>${esc(m.title)}</b><small>${esc(m.year)}</small></a>` : 'Film sudah dihapus'; };
 function typing(on) {
@@ -379,9 +380,40 @@ function projector() {
   const source = audio.createBufferSource(); source.buffer = buffer; source.connect(audio.destination); source.onended = () => audio.close(); source.start();
 }
 addEventListener('pointerdown', projector, { once: true });
+const ticket = () => icon('M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 7v2M15 11v2M15 15v2');
+const balance = uid => Object.keys(data.earned?.[uid] || {}).length - Object.values(data.claims || {}).filter(c => c.by === uid).reduce((n, c) => n + c.cost, 0);
+function earn() {
+  if (!me || !data.earned) return;
+  for (const m of data.movies) {
+    if (m.status !== 'watched' || data.earned[me.uid]?.[m.id] || !Object.keys(UIDS).every(u => data.reviews.some(r => r.id === `${m.id}_${u}`))) continue;
+    set(ref(db, `reward/earned/${me.uid}/${m.id}`), true).then(() => toast('Kamu dapat 1 tiket')).catch(console.warn);
+  }
+}
+function rewardPage(out) {
+  if (!data.items || !data.claims || !data.earned) return out.innerHTML = '<div class="skel hero"></div>';
+  const items = Object.entries(data.items).sort((a, b) => a[1].cost - b[1].cost);
+  const history = Object.values(data.claims).sort((a, b) => b.at - a.at).slice(0, 20);
+  out.innerHTML = `<h1>Reward</h1><div class="stats">${Object.keys(UIDS).map(u => `<div class="score"><b>${balance(u)} ${ticket()}</b><span>Tiket ${esc(nick(u))}</span></div>`).join('')}</div><p class="meta">Kalian berdua mendapat 1 tiket masing-masing setiap film berstatus Watched sudah diberi rating oleh berdua.</p>${admin() ? '<div class="row"><button class="red" data-a="newReward">Tambah reward</button></div>' : ''}<div class="grid">${items.map(([k, x]) => `<div class="prize"><img src="${esc(x.image)}" alt=""><h3>${esc(x.name)}</h3><b class="gold">${x.cost} tiket</b><div class="row"><button class="red" data-a="redeem" data-id="${k}" ${balance(me.uid) < x.cost ? 'disabled' : ''}>Tukar</button>${admin() ? `<button class="ghost" data-a="delReward" data-id="${k}">Hapus</button>` : ''}</div></div>`).join('') || empty('Belum ada reward.')}</div><h2>Riwayat penukaran</h2>${history.map(c => `<p><b>${esc(nick(c.by))}</b> menukar ${esc(c.name)} (${c.cost} tiket)<br><small class="meta">${date(c.at)}</small></p>`).join('') || empty('Belum ada penukaran.')}`;
+}
+async function shrinkPng(file) {
+  const bmp = await createImageBitmap(file), c = document.createElement('canvas');
+  for (let w = Math.min(500, bmp.width); w >= 100; w = Math.round(w * .8)) {
+    c.width = w; c.height = Math.round(bmp.height * w / bmp.width);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/png'); if (url.length <= 250000) return url;
+  }
+  throw new Error('Gambar terlalu besar');
+}
 const actions = {
-  shelf() { shelf = !shelf; render(); },
-  spine(id) { const m = data.movies.find(x => x.id === id); dlg.innerHTML = `<div class="fc">${img(m)}<h2>${esc(m.title)}</h2><div class="row">${scores(id)}</div></div><div class="row"><a class="btn red" href="#movie/${esc(id)}">Buka</a><button data-a="close">Tutup</button></div>`; dlg.showModal(); },
+  newReward() { modal('Tambah reward', field('name', 'Nama reward', '', 'maxlength="60" required') + field('cost', 'Harga (tiket)', '', 'type="number" min="1" max="999" required') + '<label>Foto PNG transparan<input type="file" name="image" accept="image/png" required></label>',
+    async v => set(push(ref(db, 'reward/items')), { name: v.name, cost: Number(v.cost), image: await shrinkPng(v.image) })); },
+  async delReward(k) { if (confirm('Hapus reward ini?')) await remove(ref(db, 'reward/items/' + k)); },
+  async redeem(k) { const x = data.items[k];
+    if (balance(me.uid) < x.cost) throw new Error('Tiket belum cukup');
+    if (!confirm(`Tukar ${x.cost} tiket untuk ${x.name}?`)) return;
+    const claim = push(ref(db, 'reward/claims'));
+    await set(claim, { by: me.uid, item: k, name: x.name, cost: x.cost, at: serverTimestamp() });
+    try { await api({ action: 'redeem', id: claim.key }); toast('Berhasil ditukar'); } catch (e) { toast('Ditukar, tapi Discord gagal: ' + e.message); } },
   async theme() { await set(ref(db, 'chat/theme'), ((Number(data.theme) || 0) + 1) % 5); },
   async pin(id) { sel = null; await set(ref(db, 'chat/pin'), data.pin === id ? null : id); render(); },
   jump() { dlg.ownerDocument.querySelector(`[data-m="${data.pin}"]`)?.scrollIntoView({ block: 'center' }); },
@@ -477,7 +509,7 @@ onAuthStateChanged(auth, async user => {
   }, fail));
   unsubs.push(...['calendar'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; render(); }, fail)));
   const listen = (key, source) => onValue(source, x => { data[key] = x.val() || {}; paint(); render(); }, fail);
-  unsubs.push(listen('profiles', ref(db, 'profiles')), listen('chat', query(ref(db, 'chat/messages'), limitToLast(80))), listen('seen', ref(db, 'chat/seen')), ...['pin', 'theme', 'typing'].map(k => listen(k, ref(db, 'chat/' + k))),
+  unsubs.push(listen('profiles', ref(db, 'profiles')), listen('chat', query(ref(db, 'chat/messages'), limitToLast(80))), listen('seen', ref(db, 'chat/seen')), ...['pin', 'theme', 'typing'].map(k => listen(k, ref(db, 'chat/' + k))), ...['items', 'claims', 'earned'].map(k => listen(k, ref(db, 'reward/' + k))),
     onValue(ref(db, '.info/connected'), x => { if (x.val() !== true) return; const online = ref(db, `profiles/${user.uid}/online`); onDisconnect(online).set(false); set(online, true).catch(() => {}); }));
   shell();
 });
