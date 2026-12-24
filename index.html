@@ -455,7 +455,7 @@ function typing(on) {
 async function post(m) {
   if (replying) m.reply = replying;
   replying = null; $('#replybar').hidden = true;
-  await set(push(ref(db, 'chat/messages')), { ...m, from: me.uid, at: serverTimestamp() }).catch(fail);
+  await set(push(ref(db, 'chat/messages')), { ...m, from: me.uid, at: serverTimestamp() }).then(() => push_('chat'), fail);
 }
 const soundOn = () => { try { return localStorage.getItem('sound') !== 'off'; } catch { return true; } };
 function projector() {
@@ -562,12 +562,17 @@ const chatOnly = ['chat'], rewardOnly = ['reward'];
 const NEEDS = { chat: chatOnly, seen: chatOnly, pin: chatOnly, theme: chatOnly, typing: chatOnly, profiles: ['chat', 'settings', 'reward'], items: rewardOnly, claims: rewardOnly, earned: rewardOnly, adjust: rewardOnly, done: ['movie'] };
 let frame = 0;
 const later = () => { frame ||= requestAnimationFrame(() => { frame = 0; render(); }); };
+function registerApp() {
+  const token = window.AndroidApp?.getToken();
+  if (me && token) set(ref(db, `profiles/${me.uid}/fcm`), token).catch(console.warn);
+}
+const push_ = kind => api({ action: 'notify', kind }).catch(console.warn);
 const actions = {
   record,
   stopRecord(mode) { if (!recorder) return; recorder.keep = mode === 'send'; recorder.stop(); },
   async play(id) { if (playing === id && !player.paused) return player.pause(); if (playing !== id) { playing = id; player.src = data.chat[id].audio; } await player.play(); },
   async setStyle(k) { await update(ref(db, 'profiles/' + me.uid), { style: k }); $('#out').innerHTML = ''; render(); },
-  async seenIt(id) { if (confirm('Kamu sudah selesai menonton film ini?')) await set(ref(db, `reward/done/${id}/${me.uid}`), true); },
+  async seenIt(id) { if (confirm('Kamu sudah selesai menonton film ini?')) await set(ref(db, `reward/done/${id}/${me.uid}`), true); push_('nonton'); },
   newReward(id) { const x = data.items[id] || {};
     modal(id ? 'Atur reward' : 'Tambah reward', field('name', 'Nama reward', x.name, 'maxlength="60" required') + field('cost', 'Harga (tiket)', x.cost, 'type="number" min="1" max="999" required') + field('limit', 'Maksimal ditukar (0 = bebas)', x.limit || 0, 'type="number" min="0" max="99" required') + `<label>Per<select name="period">${opts(Object.entries(PERIOD), x.period || 'month')}</select></label><label>Foto PNG transparan<input type="file" name="image" accept="image/png" ${id ? '' : 'required'}></label>`,
     async v => set(id ? ref(db, 'reward/items/' + id) : push(ref(db, 'reward/items')), { name: v.name, cost: Number(v.cost), limit: Number(v.limit), period: v.period, image: v.image.size ? await shrinkPng(v.image) : x.image })); },
@@ -626,7 +631,7 @@ const actions = {
     dlg.close(); toast('Masuk ke Movies'); },
   async addWishPick() { if (exists(picked) || data.wishlist.some(w => w.title === picked.title && w.year === picked.year)) throw new Error('Film sudah ada');
     await addWish(doc(collection(db, 'wishlist')).id, picked); dlg.close(); toast('Masuk wishlist'); },
-  async logout() { await set(ref(db, `profiles/${me.uid}/online`), false).catch(() => {}); await signOut(auth); },
+  async logout() { await remove(ref(db, `profiles/${me.uid}/fcm`)).catch(() => {}); await set(ref(db, `profiles/${me.uid}/online`), false).catch(() => {}); await signOut(auth); },
   menu() { $('#menu').hidden = !$('#menu').hidden; },
   async like(id) { const path = ref(db, `chat/messages/${id}/like/${me.uid}`); if (data.chat[id].like?.[me.uid]) await remove(path); else await set(path, true); },
   async unsend(id) { if (confirm('Batalkan kirim pesan ini?')) await remove(ref(db, 'chat/messages/' + id)); },
@@ -684,5 +689,6 @@ onAuthStateChanged(auth, async user => {
   unsubs.push(listen('profiles', ref(db, 'profiles')), listen('chat', query(ref(db, 'chat/messages'), limitToLast(50))), listen('seen', ref(db, 'chat/seen')), ...['pin', 'theme', 'typing'].map(k => listen(k, ref(db, 'chat/' + k))), ...['items', 'claims', 'earned', 'adjust', 'done'].map(k => listen(k, ref(db, 'reward/' + k))),
     onValue(ref(db, '.info/connected'), x => { if (x.val() !== true) return; const online = ref(db, `profiles/${user.uid}/online`); onDisconnect(online).set(false); set(online, true).catch(() => {}); }));
   shell();
+  setTimeout(registerApp, 2000); setTimeout(registerApp, 10000);
 });
 </script></body></html>
