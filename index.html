@@ -101,6 +101,21 @@ nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74re
 .s-discord .msg{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;justify-content:stretch;margin:0}.s-discord .msg.head{margin-top:14px}.s-discord .msg .pp{grid-column:1;grid-row:1/span 2;align-self:start;width:40px;height:40px;visibility:hidden}.s-discord .head .pp{visibility:visible}.s-discord .msg:not(.head) .pp{height:0}
 .s-discord .head .meta-d{display:block;grid-column:2;color:#949ba4;font-size:.72rem}.s-discord .meta-d b{color:#fff;font-size:.95rem;margin-right:6px}.s-discord .bubble{grid-column:2;justify-self:start;max-width:100%;padding:1px 0;border-radius:0;background:none!important;color:#dbdee1!important;user-select:text}.s-discord .bubble::after{display:none}.s-discord .tools{justify-content:flex-start;margin-left:52px}
 .s-discord .read{display:none}.s-discord #send input[name=text]{background:#383a40;border:0;border-radius:8px}.s-discord #send .go{background:#5865f2}
+.dm .ico g{filter:none}.dm [hidden]{display:none!important}
+.dm .dmtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:0;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}.dmtop a{justify-self:start}.dmtop>button{justify-self:end}
+.dm #peer{position:static;translate:none;min-width:0;max-width:60vw;line-height:1.3}#peer span{min-width:0}#peer b,#peer small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dm.s-discord .dmtop{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+#msgs>*{flex:none}#msgs{overscroll-behavior:contain}
+.dm .msg .bubble{animation:none}.dm .msg.fresh .bubble{animation:bubble .45s cubic-bezier(.2,1.5,.4,1) both;transform-origin:left bottom}.dm .msg.fresh.mine .bubble{transform-origin:right bottom}@keyframes bubble{from{scale:.3;translate:0 24px;opacity:0}}
+.dm .msg.card .bubble{background:#1c1c1e!important;color:#fff!important;padding:0;overflow:hidden;border-radius:18px}.dm .msg.card .bubble::after{display:none}.bubble .fc{width:180px;text-align:left}.bubble .fc img{width:100%;margin:0;border-radius:0;max-height:260px;object-fit:cover}.fc b,.fc small{display:block;padding:0 10px}.fc b{padding-top:8px}.fc small{padding-bottom:10px;opacity:.6}
+.dm .tools.tools{position:fixed;z-index:8;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;min-width:0;margin:auto;display:flex;flex-direction:column;gap:0;overflow:hidden;border-radius:16px;background:#2c2c2e;box-shadow:0 0 0 100vmax #0009;animation:sheet .3s cubic-bezier(.2,1.2,.4,1)}
+.dm .tools.tools button{flex:none;min-height:50px;justify-content:center;background:none;color:#fff;border:0;border-bottom:1px solid #48484a;border-radius:0;font-size:1rem}@keyframes sheet{from{translate:0 100%;opacity:0}}
+.dm button{transition:scale .12s}.dm button:active{scale:.88}.liked{animation:bubble .4s cubic-bezier(.2,1.8,.4,1)}.dm #replybar:not([hidden]){animation:sheet .25s}
+#send .mic{min-height:36px;width:36px;padding:0;border:0;border-radius:50%;background:#2c2c2e;color:#fff}#send input:placeholder-shown~.go{display:none}#send input:not(:placeholder-shown)~.mic{display:none}
+#rec:not([hidden]){display:flex;align-items:center;gap:10px;margin:8px 10px calc(8px + env(safe-area-inset-bottom));animation:sheet .3s}#rec b{flex:1}#rec .send{background:#0a84ff;border:0;color:#fff}.live{width:12px;height:12px;border-radius:50%;background:#ff453a;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2;scale:.7}}
+.vn{display:flex;align-items:center;gap:8px}.vn button{flex:none;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:#fff3;color:inherit}.vn button::after{content:"";border-left:11px solid;border-block:7px solid transparent;margin-left:3px}.vn.on button::after{width:10px;height:12px;margin:0;border-block:0;border-left:3px solid;border-right:3px solid}
+.wave{display:flex;align-items:center;gap:2px;height:26px}.wave i{width:3px;height:var(--h);border-radius:2px;background:currentColor;opacity:.45}.wave i.done{opacity:1}.vn.on .wave i{animation:wave .6s calc(var(--i)*-.09s) ease-in-out infinite alternate}@keyframes wave{to{scale:1 .45}}
+@media(prefers-reduced-motion:reduce){.dm *{animation:none!important}}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><span id="who"></span><button class="avbtn" data-a="menu" aria-label="Menu profil" aria-haspopup="true"><i id="ava"></i></button><div id="menu" hidden><a href="#chat">Pesan <b id="unread" hidden></b></a><a href="#reward">Reward</a><a href="#settings">Pengaturan</a><button data-a="logout">Keluar</button></div></div></header>
 <a id="notice" href="#chat" hidden></a><main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
@@ -350,7 +365,7 @@ function paint() {
 function chatPage(out) {
   const other = Object.keys(UIDS).find(u => u !== me.uid);
   if (!$('#msgs')) {
-    out.innerHTML = `<section class="dm"><div class="dmtop"><a href="#home" aria-label="Kembali">${icon('M15 4L7 12L15 20')}</a><span id="peer"></span><button data-a="theme">Tema</button></div><button id="pinned" data-a="jump" hidden></button><div id="msgs"></div><div id="replybar" hidden></div><form id="send"><label class="photo" aria-label="Kirim foto">${icon('M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 1 0 .1 0')}<input type="file" accept="image/*" hidden></label><button type="button" class="film-btn" data-a="shareFilm">Film</button><input name="text" placeholder="Pesan" aria-label="Pesan" maxlength="1000" autocomplete="off"><button class="go" aria-label="Kirim">${icon('M12 19V5M6 11l6-6 6 6')}</button></form></section>`;
+    out.innerHTML = `<section class="dm"><div class="dmtop"><a href="#home" aria-label="Kembali">${icon('M15 4L7 12L15 20')}</a><span id="peer"></span><button data-a="theme">Tema</button></div><button id="pinned" data-a="jump" hidden></button><div id="msgs"></div><div id="replybar" hidden></div><div id="rec" hidden></div><form id="send"><label class="photo" aria-label="Kirim foto">${icon('M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 1 0 .1 0')}<input type="file" accept="image/*" hidden></label><button type="button" class="film-btn" data-a="shareFilm">Film</button><input name="text" placeholder="Pesan" aria-label="Pesan" maxlength="1000" autocomplete="off"><button type="button" class="mic" data-a="record" aria-label="Rekam pesan suara">${icon('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3')}</button><button class="go" aria-label="Kirim">${icon('M12 19V5M6 11l6-6 6 6')}</button></form></section>`;
     const form = $('#send');
     replying = sel = null; form.oninput = () => typing(true);
     form.onsubmit = e => { e.preventDefault(); const text = form.elements.text.value.trim(); if (text) { form.reset(); typing(false); post({ text }); } };
@@ -361,7 +376,7 @@ function chatPage(out) {
     area.onpointermove = e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); };
     area.onpointerup = area.onpointercancel = stop; area.oncontextmenu = e => e.preventDefault();
     $('#msgs').ondblclick = e => { const b = e.target.closest('[data-m]'); clearTimeout(tapTimer); if (b) actions.like(b.dataset.m).catch(fail); };
-    $('#msgs').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || e.target.closest('a,button') || e.detail > 1 || held) return; if (chatStyle() === 'iphone') { if (sel) { sel = null; render(); } return; } clearTimeout(tapTimer); tapTimer = setTimeout(() => { sel = sel === b.dataset.m ? null : b.dataset.m; render(); }, 280); };
+    $('#msgs').onclick = e => { const b = e.target.closest('[data-m]'); if (sel && !held && !e.target.closest('.tools')) { sel = null; render(); return; } if (!b || e.target.closest('a,button') || e.detail > 1 || held) return; if (chatStyle() === 'iphone') { if (sel) { sel = null; render(); } return; } clearTimeout(tapTimer); tapTimer = setTimeout(() => { sel = sel === b.dataset.m ? null : b.dataset.m; render(); }, 280); };
   }
   $('#peer').innerHTML = `${face(other)}<span><b>${esc(nick(other))}</b><small>${data.typing?.[other] ? '<em class="typing">sedang mengetik...</em>' : prof(other).online ? 'Aktif sekarang' : esc(prof(other).bio || 'Offline')}</small></span>`;
   $('.dm').className = `dm t${Number(data.theme) || 0} s-${chatStyle()}`;
@@ -370,8 +385,9 @@ function chatPage(out) {
   const list = Object.entries(data.chat || {}), box = $('#msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   box.innerHTML = list.map(([id, m], i) => { const mine = m.from === me.uid, prev = list[i - 1]?.[1], next = list[i + 1]?.[1];
     const gap = !prev || m.at - prev.at > 36e5, tail = !next || next.from !== m.from || next.at - m.at > 36e5;
-    return `${gap ? `<time>${stamp(m.at)}</time>` : ''}<div class="msg ${mine ? 'mine' : ''} ${tail ? 'tail' : ''} ${gap || prev.from !== m.from ? 'head' : ''}">${face(m.from)}<small class="meta-d"><b>${esc(nick(m.from))}</b> ${stamp(m.at)}</small><div class="bubble" data-m="${id}">${m.reply ? `<small class="quote">${esc(nick(m.reply.from))}: ${esc(m.reply.text)}</small>` : ''}${m.film ? filmCard(m.film) : m.image ? `<img src="${esc(m.image)}" alt="Foto">` : esc(m.text)}${m.like ? `<button class="liked" data-a="like" data-id="${id}" aria-label="Disukai">${icon('M12 20C2 13 3 5 8 5q3 0 4 3q1-3 4-3c5 0 6 8-4 15z')}</button>` : ''}</div></div>${sel === id ? `<div class="tools ${mine ? 'mine' : ''}"><button data-a="replyTo" data-id="${id}">Balas</button><button data-a="pin" data-id="${id}">${data.pin === id ? 'Lepas sematan' : 'Sematkan'}</button>${mine ? `<button data-a="unsend" data-id="${id}">Batalkan kirim</button>` : ''}</div>` : ''}`; }).join('') || '<time>Belum ada pesan. Sapa duluan.</time>';
+    return `${gap ? `<time>${stamp(m.at)}</time>` : ''}<div class="msg ${shown.has(id) ? '' : 'fresh'} ${m.film ? 'card' : ''} ${mine ? 'mine' : ''} ${tail ? 'tail' : ''} ${gap || prev.from !== m.from ? 'head' : ''}">${face(m.from)}<small class="meta-d"><b>${esc(nick(m.from))}</b> ${stamp(m.at)}</small><div class="bubble" data-m="${id}">${m.reply ? `<small class="quote">${esc(nick(m.reply.from))}: ${esc(m.reply.text)}</small>` : ''}${m.film ? filmCard(m.film) : m.audio ? voice(id, m) : m.image ? `<img src="${esc(m.image)}" alt="Foto">` : esc(m.text)}${m.like ? `<button class="liked" data-a="like" data-id="${id}" aria-label="Disukai">${icon('M12 20C2 13 3 5 8 5q3 0 4 3q1-3 4-3c5 0 6 8-4 15z')}</button>` : ''}</div></div>${sel === id ? `<div class="tools ${mine ? 'mine' : ''}"><button data-a="like" data-id="${id}">Suka</button><button data-a="replyTo" data-id="${id}">Balas</button><button data-a="pin" data-id="${id}">${data.pin === id ? 'Lepas sematan' : 'Sematkan'}</button>${mine ? `<button data-a="unsend" data-id="${id}">Batalkan kirim</button>` : ''}</div>` : ''}`; }).join('') || '<time>Belum ada pesan. Sapa duluan.</time>';
   const last = list.at(-1)?.[1];
+  list.forEach(x => shown.add(x[0]));
   if (data.typing?.[other]) box.innerHTML += '<div class="dots" aria-label="sedang mengetik"><i></i><i></i><i></i></div>';
   if (last?.from === me.uid && data.seen?.[other] >= last.at) box.innerHTML += '<small class="read">Dibaca</small>';
   else if (last?.from === me.uid) box.innerHTML += '<small class="read">Terkirim</small>';
@@ -389,7 +405,7 @@ function settingsPage(out) {
 }
 addEventListener('click', e => { if (!e.target.closest('.me') || e.target.closest('#menu a')) $('#menu').hidden = true; });
 let replying = null, sel = null, typingTimer, tapTimer;
-const snippet = m => m.text || (m.film ? 'Kartu film' : 'Foto');
+const snippet = m => m.text || (m.film ? 'Kartu film' : m.audio ? 'Pesan suara' : 'Foto');
 const filmCard = id => { const m = [...data.movies, ...data.wishlist].find(x => x.id === id); return m ? `<a class="fc" href="${data.movies.includes(m) ? '#movie/' + esc(id) : '#wishlist'}">${img(m)}<b>${esc(m.title)}</b><small>${esc(m.year)}</small></a>` : 'Film sudah dihapus'; };
 function typing(on) {
   clearTimeout(typingTimer);
@@ -477,7 +493,35 @@ const chatStyle = () => STYLES[prof(me.uid).style] ? prof(me.uid).style : 'iphon
 let holdTimer, held = false;
 const stamp = x => { const d = new Date(time(x)), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
   return `${days === 0 ? 'Hari Ini' : days === 1 ? 'Kemarin' : d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })} ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`; };
+const shown = new Set(), player = new Audio();
+let playing = null, recorder = null;
+const clock = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+const voice = (id, m) => `<span class="vn ${playing === id && !player.paused ? 'on' : ''}" data-vn="${id}"><button data-a="play" data-id="${id}" aria-label="Putar pesan suara"></button><span class="wave">${Array.from({ length: 24 }, (_, i) => `<i style="--h:${6 + (id.charCodeAt(id.length - 1 - i % 8) * (i + 3)) % 18}px;--i:${i}"></i>`).join('')}</span><small>${clock(m.duration || 0)}</small></span>`;
+player.onplay = player.onpause = player.onended = () => render();
+player.ontimeupdate = () => { const m = data.chat?.[playing]; if (m) document.querySelectorAll(`[data-vn="${playing}"] i`).forEach((bar, i) => bar.classList.toggle('done', i / 24 < player.currentTime / (m.duration || 1))); };
+async function record() {
+  if (recorder) return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('Browser ini belum bisa merekam suara');
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Izinkan akses mikrofon dulu'); });
+  const type = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm';
+  const chunks = [], start = Date.now();
+  const rec = recorder = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 24000 });
+  const bar = $('#rec'), form = $('#send');
+  bar.innerHTML = `<button data-a="stopRecord">Batal</button><span class="live"></span><b>0:00</b><button class="send" data-a="stopRecord" data-id="send">Kirim VN</button>`;
+  bar.hidden = false; form.hidden = true;
+  const timer = setInterval(() => { const n = (Date.now() - start) / 1000; bar.querySelector('b').textContent = clock(n); if (!bar.isConnected) { rec.keep = false; rec.stop(); } else if (n >= 60) { rec.keep = true; rec.stop(); } }, 250);
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); recorder = null; bar.hidden = true; form.hidden = false;
+    if (!rec.keep) return;
+    const reader = new FileReader(), duration = Math.max(1, Math.round((Date.now() - start) / 1000));
+    reader.onload = () => post({ audio: reader.result, duration });
+    reader.readAsDataURL(new Blob(chunks, { type })); };
+  rec.start();
+}
 const actions = {
+  record,
+  stopRecord(mode) { if (!recorder) return; recorder.keep = mode === 'send'; recorder.stop(); },
+  async play(id) { if (playing === id && !player.paused) return player.pause(); if (playing !== id) { playing = id; player.src = data.chat[id].audio; } await player.play(); },
   async setStyle(k) { await update(ref(db, 'profiles/' + me.uid), { style: k }); $('#out').innerHTML = ''; render(); },
   async seenIt(id) { if (confirm('Kamu sudah selesai menonton film ini?')) await set(ref(db, `reward/done/${id}/${me.uid}`), true); },
   newReward(id) { const x = data.items[id] || {};
