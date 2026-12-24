@@ -99,7 +99,7 @@ nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74re
 .s-biasa .msg.mine .pp{display:none}.s-biasa .msg:not(.tail) .pp{visibility:hidden}.s-biasa .bubble::after{display:none}.s-biasa .mine .bubble{background:linear-gradient(#a033ff,#3c6cff) fixed}
 .dm.s-discord{background:#313338;color:#dbdee1}.s-discord .dmtop{background:#313338;min-height:56px;border-color:#1f2023;justify-content:flex-start}.s-discord #peer{position:static;translate:none;flex-direction:row;text-align:left}.s-discord #peer .pp{width:30px;height:30px}.s-discord .dmtop button{margin-left:auto}
 .s-discord .msg{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;justify-content:stretch;margin:0}.s-discord .msg.head{margin-top:14px}.s-discord .msg .pp{grid-column:1;grid-row:1/span 2;align-self:start;width:40px;height:40px;visibility:hidden}.s-discord .head .pp{visibility:visible}.s-discord .msg:not(.head) .pp{height:0}
-.s-discord .head .meta-d{display:block;grid-column:2;color:#949ba4;font-size:.72rem}.s-discord .meta-d b{color:#fff;font-size:.95rem;margin-right:6px}.s-discord .bubble{grid-column:2;justify-self:start;max-width:100%;padding:1px 0;border-radius:0;background:none!important;color:#dbdee1!important;user-select:text}.s-discord .bubble::after{display:none}.s-discord .tools{justify-content:flex-start;margin-left:52px}
+.s-discord .head .meta-d{display:block;grid-column:2;color:#949ba4;font-size:.72rem}.s-discord .meta-d b{color:#fff;font-size:.95rem;margin-right:6px}.s-discord .bubble{grid-column:2;justify-self:start;max-width:100%;padding:1px 0;border-radius:0;background:none!important;color:#dbdee1!important;user-select:none;-webkit-user-select:none}.s-discord .bubble::after{display:none}.s-discord .tools{justify-content:flex-start;margin-left:52px}
 .s-discord .read{display:none}.s-discord #send input[name=text]{background:#383a40;border:0;border-radius:8px}.s-discord #send .go{background:#5865f2}
 .dm .ico g{filter:none}.dm [hidden]{display:none!important}
 .dm .dmtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:0;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}.dmtop a{justify-self:start}.dmtop>button{justify-self:end}
@@ -116,6 +116,39 @@ nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74re
 .vn{display:flex;align-items:center;gap:8px}.vn button{flex:none;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:#fff3;color:inherit}.vn button::after{content:"";border-left:11px solid;border-block:7px solid transparent;margin-left:3px}.vn.on button::after{width:10px;height:12px;margin:0;border-block:0;border-left:3px solid;border-right:3px solid}
 .wave{display:flex;align-items:center;gap:2px;height:26px}.wave i{width:3px;height:var(--h);border-radius:2px;background:currentColor;opacity:.45}.wave i.done{opacity:1}.vn.on .wave i{animation:wave .6s calc(var(--i)*-.09s) ease-in-out infinite alternate}@keyframes wave{to{scale:1 .45}}
 @media(prefers-reduced-motion:reduce){.dm *{animation:none!important}}
+main.enter{animation:page .45s cubic-bezier(.2,.8,.2,1) backwards}@keyframes page{from{opacity:0;translate:36px 0}}
+.enter .grid>*,.enter .review,.enter .day,.enter .prize{animation:rise .45s cubic-bezier(.2,1.2,.4,1) backwards}.enter .grid>:nth-child(2n),.enter .day:nth-child(3n+2),.enter .review:nth-child(2n){animation-delay:.08s}.enter .grid>:nth-child(3n),.enter .day:nth-child(3n){animation-delay:.16s}@keyframes rise{from{opacity:0;translate:0 24px;scale:.94}}
+dialog[open]{animation:zoomin .3s cubic-bezier(.2,1.3,.4,1)}@keyframes zoomin{from{opacity:0;scale:.85}}#menu:not([hidden]){animation:zoomin .2s;transform-origin:top right}
+.dm{animation:chat-in .38s cubic-bezier(.2,.8,.2,1) backwards}@keyframes chat-in{from{translate:100% 0}}
+.dm #pinned:not([hidden]){animation:drop-in .4s}.dmtop .pp{animation:zoomin .5s .2s backwards}#send>*{animation:rise .4s .25s backwards}#send .go:not(:active){rotate:0deg}#send input:focus{border-color:#0a84ff;transition:border-color .3s}
+.films{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;max-height:72dvh;border:0;border-radius:22px 22px 0 0;font-family:-apple-system,Roboto,sans-serif}.films[open]{animation:sheet .38s cubic-bezier(.2,1,.3,1)}
+.films h2{margin:0 0 12px;font-size:1.1rem;text-align:center;font-family:inherit}.films .list button{animation:rise .4s calc(var(--i)*.05s) cubic-bezier(.2,1.3,.4,1) backwards}.films .list img,.films .list .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px}.films span{min-width:0;display:block;overflow-wrap:anywhere}.films small{display:block;opacity:.6}
+.films .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.films .list button{flex-direction:column;justify-content:flex-start;gap:6px;padding:0;border:0;background:none;font-size:.8rem}
+.films.s-iphone{background:#1c1c1ef2;backdrop-filter:blur(20px)}.films.s-iphone::before{content:"";display:block;width:38px;height:5px;margin:-8px auto 12px;border-radius:5px;background:#636366}
+.films.s-biasa{background:#000;border-top:2px solid #a033ff}.films.s-biasa .list img{border:2px solid #7b4cff}
+.films.s-discord{background:#2b2d31;border-radius:8px 8px 0 0}.films.s-discord h2{text-align:left}.films.s-discord .list{grid-template-columns:1fr;gap:4px}.films.s-discord .list button{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px;border-radius:8px;background:#313338;text-align:left}.films.s-discord .list img,.films.s-discord .list .ph{width:44px;flex:none;border-radius:6px}
+.bubble .fc{transition:scale .2s}.bubble .fc:active{scale:.95}.dm .msg.fresh .fc img{animation:reveal .7s .15s cubic-bezier(.2,.8,.2,1) backwards}@keyframes reveal{from{clip-path:inset(0 0 100% 0);scale:1.15}}
+.dm.s-biasa .msg.card .bubble{border:2px solid transparent;background:linear-gradient(#111,#111) padding-box,linear-gradient(135deg,#a033ff,#3c6cff,#ff5ca8) border-box!important}
+.dm.s-discord .msg.card .bubble{justify-self:start;margin-top:4px;background:#2b2d31!important;border-left:4px solid #5865f2;border-radius:6px}.s-discord .bubble .fc{display:grid;grid-template-columns:72px 140px;grid-template-rows:auto 1fr;padding:8px}.s-discord .fc img,.s-discord .fc .ph{grid-row:1/3;height:108px;border-radius:4px}.s-discord .fc b{padding-top:0}
+.dm.s-discord .msg.fresh .bubble{animation:page .3s backwards}.dm.s-biasa .msg.fresh .bubble{animation:rise .4s cubic-bezier(.2,1.4,.4,1) backwards}
+@media(prefers-reduced-motion:reduce){main,main *,dialog,dialog *,.dm,.dm *{animation:none!important}}
+.dm.s-karcis .msg .pp,.dm.s-jemuran .msg .pp,.dm.s-karcis .bubble::after,.dm.s-jemuran .msg.tail .bubble::after{display:none}.s-karcis [data-a=theme],.s-jemuran [data-a=theme]{visibility:hidden}
+.dm.s-karcis{background:#1a1013;font-family:'Barlow Condensed',sans-serif;font-size:1.15rem}.s-karcis .dmtop{background:#2a171b;border-bottom:2px dashed #f3e4c155}.s-karcis .msg{margin-bottom:6px}
+.s-karcis .msg .bubble{padding:9px 20px;border-radius:6px;color:#2b1a14;background:#f3e4c1;-webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.s-karcis .msg.mine .bubble{background:#d9443b;color:#fff}.dm.s-karcis .msg.card .bubble{background:#f3e4c1!important;color:#2b1a14!important;padding:8px 12px;border-radius:6px}.dm.s-karcis .msg.fresh .bubble{animation:stamp .4s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes stamp{from{scale:1.7;rotate:-9deg;opacity:0}}
+.dm.s-karcis .tools.tools{left:0;right:0;bottom:0;max-width:none;flex-direction:row;gap:3px;padding:14px 8px calc(14px + env(safe-area-inset-bottom));border-radius:0;background:#2a171b;box-shadow:0 0 0 100vmax #000a;animation:page .3s}
+.dm.s-karcis .tools.tools button{flex:1;min-width:0;min-height:74px;padding:4px;background:#f3e4c1;color:#2b1a14;border:0;border-right:3px dashed #2a171b;border-radius:4px;animation:tear-in .45s cubic-bezier(.3,1.5,.5,1) backwards}.s-karcis .tools button:nth-child(2){animation-delay:.07s!important}.s-karcis .tools button:nth-child(3){animation-delay:.14s!important}.s-karcis .tools button:nth-child(4){animation-delay:.21s!important}@keyframes tear-in{from{translate:-40px 30px;rotate:-14deg;opacity:0}}
+.dm.s-jemuran{background:linear-gradient(#bfdcee,#eaf4ee);color:#24333d}.s-jemuran .dmtop{background:#fffc;border-color:#8b6b4a}.s-jemuran #msgs time,.s-jemuran .read,.s-jemuran #peer small{color:#47606f}.s-jemuran #send input,.s-jemuran #send .photo,.s-jemuran #send .film-btn,.s-jemuran #send .mic,.s-jemuran #rec b{color:#24333d;background:#fff}
+.s-jemuran .msg{position:relative;padding-top:16px;margin:0}.s-jemuran .msg::before{content:"";position:absolute;left:-12px;right:-12px;top:17px;border-top:2px solid #8b6b4a}
+.s-jemuran .msg .bubble{border-radius:2px;background:#fff;color:#24333d;padding:14px 14px 10px;box-shadow:2px 4px 8px #0003;rotate:-1.6deg;transform-origin:top center}.s-jemuran .msg.mine .bubble{background:#fff2a8;rotate:1.6deg}
+.s-jemuran .msg .bubble::before{content:"";position:absolute;top:-9px;left:calc(50% - 5px);width:10px;height:22px;border-radius:3px;background:linear-gradient(#d9a066 45%,#7a5230 45% 55%,#d9a066 55%)}
+.dm.s-jemuran .msg.card .bubble{background:#fff!important;color:#24333d!important;overflow:visible;border-radius:2px;padding:14px 8px 8px}.dm.s-jemuran .msg.fresh .bubble{animation:swing 1s ease-out backwards}@keyframes swing{0%{transform:rotate(12deg);opacity:0}30%{transform:rotate(-8deg);opacity:1}55%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}}
+.dm.s-jemuran .tools.tools{top:0;bottom:auto;flex-direction:row;justify-content:center;gap:8px;padding:calc(20px + env(safe-area-inset-top)) 6px 16px;left:0;right:0;max-width:none;border-radius:0 0 14px 14px;border-bottom:3px solid #8b6b4a;background:#eaf4ee;box-shadow:0 0 0 100vmax #0007;animation:hang-down .35s}
+.dm.s-jemuran .tools.tools button{flex:1;min-width:0;min-height:70px;padding:8px 4px;background:#fff2a8;color:#24333d;border:0;border-top:7px solid #d9a066;border-radius:2px;transform-origin:top;animation:swing 1.1s ease-out backwards}@keyframes hang-down{from{translate:0 -100%}}
+.dm.s-biasa .tools.tools{position:static;flex-direction:row;width:max-content;max-width:100%;margin:2px 0 10px;padding:4px;border-radius:30px;background:linear-gradient(135deg,#a033ff,#3c6cff);box-shadow:0 6px 20px #3c6cff66;align-self:flex-start;animation:zoomin .25s}.dm.s-biasa .tools.mine{align-self:flex-end}.dm.s-biasa .tools.tools button{min-height:38px;padding:4px 12px;border:0;font-size:.85rem}
+.dm.s-discord .tools.tools{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,130px));gap:4px;margin:4px 0 8px 52px;padding:6px;align-self:flex-start;border-radius:8px;background:#111214;box-shadow:0 8px 18px #0008;animation:page .2s}.dm.s-discord .tools.tools button{min-height:40px;border:0;border-radius:4px;background:#2b2d31;font-size:.85rem}.s-discord .tools button:active{background:#5865f2!important}
+.films.s-karcis{background:#2a171b;border-top:3px dashed #f3e4c1}.films.s-karcis .list button{padding:5px;border-radius:6px;background:#f3e4c1;color:#2b1a14}
+.films.s-jemuran{background:#eaf4ee;color:#24333d;border-top:3px solid #8b6b4a}.films.s-jemuran .list button{padding:12px 5px 6px;background:#fff;color:#24333d;border-top:8px solid #d9a066;border-radius:2px}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><span id="who"></span><button class="avbtn" data-a="menu" aria-label="Menu profil" aria-haspopup="true"><i id="ava"></i></button><div id="menu" hidden><a href="#chat">Pesan <b id="unread" hidden></b></a><a href="#reward">Reward</a><a href="#settings">Pengaturan</a><button data-a="logout">Keluar</button></div></div></header>
 <a id="notice" href="#chat" hidden></a><main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
@@ -158,7 +191,7 @@ const toast = m => { const t = $('#toast'); t.textContent = m; t.className = 'on
 const fail = e => { console.error(e); toast('Gagal: ' + (e.code || e.message)); };
 if (!config.apiKey) { app.innerHTML = '<div class="empty">Firebase belum dikonfigurasi. Isi bagian config di index.html.</div>'; throw new Error('no config'); }
 const fb = initializeApp(config), auth = getAuth(fb), db = getFirestore(fb);
-let me, data = {}, unsubs = [], route = '';
+let enterTimer, me, data = {}, unsubs = [], route = '';
 const f = { q: '', genre: '', status: '', sort: 'new', user: '' };
 const admin = () => me.role === 'admin';
 const time = x => typeof x === 'number' ? x : Date.now();
@@ -182,6 +215,8 @@ function shell() {
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   route = location.hash;
   paint();
+  app.classList.remove('enter');
+  if (page !== 'chat') { void app.offsetWidth; app.classList.add('enter'); clearTimeout(enterTimer); enterTimer = setTimeout(() => app.classList.remove('enter'), 900); }
   document.querySelectorAll('nav a').forEach(a => a.className = a.hash === '#' + page ? 'on' : '');
   const search = '<input data-f="q" type="search" placeholder="Cari judul" aria-label="Cari judul">';
   const bars = {
@@ -376,7 +411,7 @@ function chatPage(out) {
     area.onpointermove = e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); };
     area.onpointerup = area.onpointercancel = stop; area.oncontextmenu = e => e.preventDefault();
     $('#msgs').ondblclick = e => { const b = e.target.closest('[data-m]'); clearTimeout(tapTimer); if (b) actions.like(b.dataset.m).catch(fail); };
-    $('#msgs').onclick = e => { const b = e.target.closest('[data-m]'); if (sel && !held && !e.target.closest('.tools')) { sel = null; render(); return; } if (!b || e.target.closest('a,button') || e.detail > 1 || held) return; if (chatStyle() === 'iphone') { if (sel) { sel = null; render(); } return; } clearTimeout(tapTimer); tapTimer = setTimeout(() => { sel = sel === b.dataset.m ? null : b.dataset.m; render(); }, 280); };
+    $('#msgs').onclick = e => { const b = e.target.closest('[data-m]'); if (sel && !held && !e.target.closest('.tools')) { sel = null; render(); return; } if (!b || e.target.closest('a,button') || e.detail > 1 || held) return; };
   }
   $('#peer').innerHTML = `${face(other)}<span><b>${esc(nick(other))}</b><small>${data.typing?.[other] ? '<em class="typing">sedang mengetik...</em>' : prof(other).online ? 'Aktif sekarang' : esc(prof(other).bio || 'Offline')}</small></span>`;
   $('.dm').className = `dm t${Number(data.theme) || 0} s-${chatStyle()}`;
@@ -488,7 +523,7 @@ function doneBox(id) {
   const status = mine && theirs ? 'Kalian sudah nonton. Tiket cair.' : mine ? `Menunggu ${nick(other)} menekan Sudah nonton.` : theirs ? `${nick(other)} sudah nonton, giliranmu.` : 'Tekan setelah selesai menonton.';
   return `<div class="row">${mine ? '' : `<button class="red" data-a="seenIt" data-id="${esc(id)}">Sudah nonton</button>`}<span class="meta">${esc(status)}</span></div>`;
 }
-const STYLES = { iphone: 'iPhone', biasa: 'Biasa', discord: 'Discord' };
+const STYLES = { iphone: 'iPhone', biasa: 'Biasa', discord: 'Discord', karcis: 'Karcis', jemuran: 'Jemuran' };
 const chatStyle = () => STYLES[prof(me.uid).style] ? prof(me.uid).style : 'iphone';
 let holdTimer, held = false;
 const stamp = x => { const d = new Date(time(x)), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
@@ -518,6 +553,7 @@ async function record() {
     reader.readAsDataURL(new Blob(chunks, { type })); };
   rec.start();
 }
+dlg.addEventListener('close', () => { if (!dlg.open) dlg.className = ''; });
 const actions = {
   record,
   stopRecord(mode) { if (!recorder) return; recorder.keep = mode === 'send'; recorder.stop(); },
@@ -546,7 +582,9 @@ const actions = {
   replyTo(id) { const m = data.chat[id]; replying = { from: m.from, text: snippet(m).slice(0, 100) }; sel = null; render(); $('#replybar').hidden = false; $('#replybar').innerHTML = `<span>Membalas ${esc(nick(m.from))}: ${esc(replying.text)}</span><button data-a="cancelReply">Batal</button>`; },
   cancelReply() { replying = null; $('#replybar').hidden = true; },
   shareFilm() { const all = [...data.movies, ...data.wishlist.filter(w => !data.movies.some(m => m.id === w.id))];
-    dlg.innerHTML = `<h2>Kirim kartu film</h2>${all.map(m => `<div class="row"><button data-a="sendFilm" data-id="${esc(m.id)}">${esc(m.title)}</button></div>`).join('') || 'Belum ada film.'}<div class="row"><button data-a="close">Tutup</button></div>`; dlg.showModal(); },
+    dlg.className = `films s-${chatStyle()}`;
+    dlg.innerHTML = `<h2>Kirim film</h2><div class="list">${all.map((m, i) => `<button style="--i:${Math.min(i, 12)}" data-a="sendFilm" data-id="${esc(m.id)}">${img(m)}<span><b>${esc(m.title)}</b><small>${esc(m.year)}</small></span></button>`).join('') || 'Belum ada film.'}</div><div class="row"><button data-a="close">Tutup</button></div>`;
+    dlg.showModal(); },
   async sendFilm(id) { dlg.close(); await post({ film: id }); },
   sound() { try { localStorage.setItem('sound', soundOn() ? 'off' : 'on'); } catch {} $('#out').innerHTML = ''; render(); projector(); },
   month(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(n), 1); render(); },
