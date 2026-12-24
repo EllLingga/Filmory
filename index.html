@@ -1,191 +1,702 @@
-// Cloudflare Worker. Secret DISCORD_WEBHOOK_URL diisi di Settings, BUKAN di file ini.
-const ORIGIN = 'https://filmory.vercel.app'; // alamat situs, tanpa / di akhir
-const DB = 'https://cinemalistwish-default-rtdb.asia-southeast1.firebasedatabase.app';
-const USERS = ['1O95jcOQmGd33qUVKg7MRTjyPTp1', '3uWj2ZlIr8QRABEmNGIFMMvP2Vo2'];
-const cors = {
-  'Access-Control-Allow-Origin': ORIGIN,
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type'
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cinema Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#080B14;--card:#151A29;--red:#E50920;--mut:#99A0B3;--line:#252C40;color-scheme:dark}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+h1,h2,h3,.logo,.score b{font-family:'Barlow Condensed',sans-serif;line-height:1.1}
+h1{font-size:clamp(2.2rem,7vw,4rem)}h2{font-size:1.7rem;margin:36px 0 14px}
+header{position:sticky;top:0;z-index:2;display:flex;gap:24px;align-items:center;padding:12px 4vw;background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font-size:1.5rem;border-left:5px solid var(--red);padding-left:10px}
+nav{display:flex;gap:20px;color:var(--mut)}nav a.on{color:#fff;box-shadow:0 2px var(--red)}
+.me{margin-left:auto;display:flex;gap:10px;align-items:center}#ava{width:32px;height:32px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-style:normal;font-weight:600}
+main{max-width:1200px;margin:auto;padding:24px 4vw 60px}
+button,.btn,input,select,textarea{font:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:#fff;padding:9px 16px}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.red{background:var(--red);border-color:var(--red);font-weight:600}.ghost{background:none}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}textarea{min-height:90px}
+.hero{position:relative;min-height:420px;display:flex;align-items:flex-end;padding:4vw;border-radius:12px;overflow:hidden;background:var(--card) center/cover}
+.hero:not(.skel)::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080B14 15%,#080b1455)}
+.hero>div{position:relative;max-width:620px}
+.hero>img{position:relative;width:190px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;margin-right:32px}
+.hero{align-items:center}.art{position:relative}.art span{position:absolute;top:8px;left:8px;background:#000c;color:#ffd35a;font-size:.8rem;padding:2px 7px;border-radius:4px}
+@media(max-width:700px){.hero{flex-direction:column;align-items:flex-start;justify-content:flex-end}.hero>img{width:130px;margin:0 0 16px}}
+.meta{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.score{display:inline-block;min-width:88px;border-left:2px solid var(--red);padding-left:10px}.score b{display:block;font-size:2rem}.score span{color:var(--mut);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px}
+.film img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.film img{transition:transform .2s}a.film:hover img{transform:translateY(-4px)}.film h3{margin-top:8px;font-size:1.15rem}.film .row{margin:6px 0;gap:6px}
+.stats{display:flex;flex-wrap:wrap;gap:24px;margin-top:36px;border-block:1px solid var(--line);padding:18px 0}
+.detail{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:32px}
+.review{display:grid;grid-template-columns:72px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:10px;grid-column:1/-1}
+.skel{background:var(--card);animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.5}}
+dialog{margin:auto;width:min(480px,94vw);max-height:90vh;background:var(--card);color:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}dialog::backdrop{background:#000b}
+form{display:grid;gap:12px}label{display:grid;gap:4px;color:var(--mut)}
+.big{font:700 4rem 'Barlow Condensed';text-align:center}input[type=range]{accent-color:var(--red);padding:0;width:100%}
+.login{max-width:380px;margin:12vh auto}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;translate:-50%;background:#fff;color:#111;padding:10px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:.2s;z-index:9}#toast.on{opacity:1}
+@media(max-width:700px){header{flex-wrap:wrap;gap:8px}nav{order:3;width:100%;justify-content:space-between}#who{display:none}.detail{grid-template-columns:1fr}.detail>img,.detail>.ph{max-width:240px;margin:auto}.grid{grid-template-columns:repeat(2,1fr)}}
+.small{font-size:.85rem}.gold{color:#ffd35a}.film h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wheel{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;margin:0 auto;position:relative;transition:transform 4s cubic-bezier(.15,.8,.1,1)}
+.wheel span{position:absolute;inset:0;text-align:center;padding-top:14px;font-weight:600}.pin{text-align:center;font-size:1.5rem}
+.wrap{min-height:320px;display:grid;place-content:center;text-align:center;border-radius:10px;padding:20px;overflow-wrap:anywhere;background:linear-gradient(150deg,#E50920,#3b1570 60%,#080B14)}.wrap b{display:block;font:700 2.6rem/1.1 'Barlow Condensed',sans-serif;margin:10px 0}
+.plan{background:#fdf3e4;color:#6b4a42;border-radius:14px;padding:14px 8px}.plan h1,.plan h2{text-align:center;margin:0}
+.plan button{background:none;border:0;color:inherit}.plan .top{justify-content:center}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.plan .day,.plan .pad{position:relative;min-width:0;padding:6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:82px;text-align:left;font-size:.68rem;line-height:1.2;overflow:hidden}
+.day::after,.pad::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M1%207Q51%204%2097%205M96%204Q93%2048%2096%2097M98%2093Q50%2096%202%2097M7%2095Q3%2050%207%202M2%205Q48%204%2097%205M94%202Q94%2050%2094%2095M98%2095Q51%2094%205%2097M3%2096Q6%2051%207%203%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat;}.day.now::after{animation:boil .6s steps(1) infinite}
+@keyframes boil{33%{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M5%207Q48%203%2098%206M96%202Q95%2050%2095%2095M97%2095Q51%2097%205%2095M5%2096Q3%2048%205%202M2%207Q50%205%2096%203M94%201Q95%2052%2096%2096M99%2096Q51%2097%204%2096M4%2099Q7%2049%206%204%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E")}66%{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M2%205Q49%205%2098%203M93%204Q94%2049%2097%2097M98%2095Q51%2093%204%2097M5%2098Q6%2048%206%203M2%203Q52%205%2098%207M96%205Q95%2051%2095%2099M99%2093Q48%2094%205%2095M6%2096Q5%2049%204%203%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E")}}@media(prefers-reduced-motion:reduce){.day::after,.pad::after{animation:none}}
+.day b{font-size:.85rem}.now b{color:#E50920}.day svg{width:20px;height:20px}.clip{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.plan .pad{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;padding:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{display:flex;align-items:center;background:#fdf3e4;border-radius:8px;padding:4px}.pick svg{width:34px;height:34px}.pick input{min-height:0;width:18px;height:18px;margin-right:4px}
+nav{overflow-x:auto;gap:14px;font-size:.92rem;white-space:nowrap}
+.ico{width:1.3em;height:1.3em;vertical-align:-.25em}
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+main,.plan,form,label,select,input,textarea{min-width:0;max-width:100%}form{grid-template-columns:minmax(0,1fr)}dialog{overflow-x:hidden}
+.days{grid-template-columns:repeat(6,minmax(0,1fr))}.pads{grid-template-columns:repeat(2,minmax(0,1fr))}
+.day>span{max-width:100%}.day>span:not(.clip){display:flex;flex-wrap:wrap}.day>span svg{width:21px;height:21px}
+nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74rem,3.4vw,1rem)}
+.skel.ph{border:0}.skel.line{height:14px;margin-top:8px;border-radius:4px}.skel.short{width:60%}
+.skel{animation:shine 1.3s linear infinite;background:linear-gradient(100deg,#151A29 40%,#2b3350 50%,#151A29 60%) 0 0/250% 100%}@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+.av{display:inline-block;font-size:.75rem;color:#ffd35a}@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+.art .dot{position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 2px #000a}.art .dot.watched{background:#2fd06b}
+.me{position:relative}.avbtn{padding:0;width:44px;border:0;background:none}.avbtn.new{position:relative}.avbtn.new::after{content:"";position:absolute;top:4px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff3040}
+#ava{background:none}.pp{width:34px;height:34px;flex:none;border-radius:50%;background:#3a3f55;display:grid;place-items:center;overflow:hidden;font-style:normal;font-weight:600}.pp img{width:100%;height:100%;object-fit:cover}.ghosted{visibility:hidden}
+#menu{position:absolute;right:0;top:50px;min-width:180px;display:grid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;z-index:3}#menu a,#menu button{padding:10px 12px;text-align:left;justify-content:flex-start;border:0;background:none}
+#unread{background:#ff3040;border-radius:9px;padding:0 6px;font-size:.75rem}
+.dm{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#000}.dmtop,#send,#peer{display:flex;align-items:center;gap:10px}
+.dmtop{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid #222}#peer small{display:block;color:#999;font-size:.75rem}
+#msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:2px}#msgs time,.read{align-self:center;color:#888;font-size:.72rem;margin:12px 0 6px}.read{align-self:flex-end;margin:2px 4px}
+.msg{display:flex;align-items:flex-end;gap:6px}.msg.tail{margin-bottom:8px}.msg .pp{width:26px;height:26px;font-size:.75rem}.msg.mine{justify-content:flex-end}
+.bubble{order:1;position:relative;max-width:72%;padding:8px 13px;border-radius:20px;background:#262626;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none}.mine .bubble{background:linear-gradient(#a033ff,#3c6cff) fixed}.bubble img{border-radius:12px;max-height:260px;margin:2px 0}
+.liked{position:absolute;bottom:-12px;left:8px;min-height:0;padding:1px 6px;background:#262626;border:2px solid #000;border-radius:12px;color:#ff3040}.msg:has(.liked){margin-bottom:16px}
+.undo{min-height:0;padding:2px;border:0;background:none;color:#555;font-size:.7rem}
+#send{margin:8px 10px calc(8px + env(safe-area-inset-bottom));padding:4px 6px 4px 12px;border:1px solid #333;border-radius:26px;grid-template-columns:none}#send input[name=text]{flex:1;border:0;background:none;padding:6px}#send button{border:0;background:none;color:#4f8cff;font-weight:600;padding:6px 10px}.photo{display:block;color:#fff;cursor:pointer}
+.fc{display:block;text-align:center}.bubble .fc{width:150px}.fc img{margin:0 auto 6px;max-height:240px;border-radius:8px}
+.dm.t1{background:#14213d}.dm.t2{background:#2b1b2f}.dm.t3{background:#10261c}.dm.t4{background:#fdf3e4;color:#4a2f28}.t4 .bubble{color:#fff}.t4 .bubble:not(.mine .bubble){background:#6b4a42}.t4 .dmtop button,.t4 .photo,.t4 #send input,.t4 .film-btn{color:#4a2f28}
+.quote{display:block;border-left:3px solid #fff8;padding-left:6px;opacity:.8}.tools{display:flex;gap:4px;margin-bottom:8px}.tools.mine{justify-content:flex-end}.tools button{min-height:32px;padding:3px 10px;font-size:.8rem;background:#333}
+#pinned{justify-content:flex-start;border-width:0 0 1px;border-radius:0;font-size:.85rem;overflow:hidden;white-space:nowrap}#replybar:not([hidden]){display:flex;justify-content:space-between;align-items:center;padding:4px 14px;font-size:.8rem}.typing{color:#2fd06b}
+.avbtn.new::after{content:attr(data-n);width:auto;min-width:18px;height:18px;top:2px;right:-2px;padding:0 4px;color:#fff;font:600 11px/18px Barlow,sans-serif;text-align:center;border-radius:9px}
+#notice{display:block;margin:10px 4vw 0;padding:10px 14px;border:1px solid #ff3040;border-left-width:6px;border-radius:8px;background:var(--card)}
+.prize{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.prize img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 8px #0009)}button:disabled{opacity:.4}
+#adminBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;border-radius:24px}
+.dm,#push{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,sans-serif}
+.dmtop{position:relative;justify-content:space-between;min-height:84px;background:#1c1c1ee6;border-bottom:1px solid #38383a}.dmtop a,.dmtop button{color:#0a84ff;border:0;background:none}
+#peer{position:absolute;left:50%;translate:-50%;flex-direction:column;gap:2px;text-align:center;white-space:nowrap;pointer-events:none}#peer .pp{width:44px;height:44px}#peer b{font-size:.8rem;font-weight:500}#peer small{font-size:.65rem}
+.bubble{border-radius:19px;line-height:1.3;padding:7px 13px}.mine .bubble{background:#0a84ff}
+.msg.tail .bubble::after{content:"";position:absolute;bottom:0;left:-5px;width:12px;height:14px;background:inherit;clip-path:path('M12 0C12 8 8 13 0 14C5 15 10 13 12 11Z')}.msg.mine.tail .bubble::after{left:auto;right:-5px;transform:scaleX(-1)}
+.msg:last-of-type .bubble{animation:pop .35s cubic-bezier(.2,1.4,.5,1)}@keyframes pop{from{scale:.7;opacity:0}}
+#send{border:0;margin-inline:8px;padding:0;gap:8px}#send input[name=text]{border:1px solid #3a3a3c;border-radius:20px;padding:6px 14px;min-height:38px}#send .go{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:#0a84ff;color:#fff}
+#send .photo,#send .film-btn{min-height:34px;padding:6px 8px;border:0;border-radius:18px;background:#2c2c2e;font-size:.8rem}
+.dm.t4{background:#fff;color:#000}.t4 .dmtop{background:#f6f6f6;border-color:#ddd}.t4 .bubble:not(.mine .bubble){background:#e9e9eb;color:#000}.t4 #send .photo,.t4 #send .film-btn{background:#e9e9eb}
+#push{position:fixed;z-index:20;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;max-width:440px;margin:auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:22px;background:#2c2c2ecc;box-shadow:0 10px 30px #0008;touch-action:none;animation:drop-in .55s cubic-bezier(.2,1.3,.4,1)}
+#push span{flex:1;min-width:0}#push b,#push em{display:block;font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.9rem}#push small{color:#aaa;align-self:flex-start}
+#push.out{transition:translate .3s,opacity .3s;translate:0 -140%;opacity:0}@keyframes drop-in{from{translate:0 -140%}}@media(prefers-reduced-motion:reduce){#push,.bubble{animation:none!important}}
+.meta-d{display:none}
+.dots{align-self:flex-start;display:flex;gap:4px;padding:13px 14px;border-radius:19px;background:#262626;margin:4px 0}.dots i{width:8px;height:8px;border-radius:50%;background:#8e8e93;animation:dot 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes dot{30%{opacity:.3;translate:0 -4px}}
+.s-iphone .msg .pp{display:none}.s-iphone .dmtop a{display:flex;align-items:center}.s-iphone .dmtop a .ico{width:28px;height:28px}.s-iphone .typing{display:none}.s-iphone #msgs{gap:2px;-webkit-touch-callout:none}
+.s-iphone #peer b::after{content:" ›";color:#8e8e93}.s-iphone .liked{top:-14px;bottom:auto;left:-12px;background:#3a3a3c;border-radius:50%;padding:4px 6px}.s-iphone .mine .liked{background:#0a84ff}.s-iphone .msg:has(.liked){margin-top:14px}
+.s-iphone .tools{flex-direction:column;align-self:flex-start;min-width:220px;gap:0;border-radius:14px;overflow:hidden;background:#2c2c2ef2;animation:pop .25s}.s-iphone .tools.mine{align-self:flex-end}.s-iphone .tools button{min-height:44px;justify-content:flex-start;border:0;border-bottom:1px solid #48484a;border-radius:0;background:none;color:#fff;font-size:1rem}
+.s-biasa .msg.mine .pp{display:none}.s-biasa .msg:not(.tail) .pp{visibility:hidden}.s-biasa .bubble::after{display:none}.s-biasa .mine .bubble{background:linear-gradient(#a033ff,#3c6cff) fixed}
+.dm.s-discord{background:#313338;color:#dbdee1}.s-discord .dmtop{background:#313338;min-height:56px;border-color:#1f2023;justify-content:flex-start}.s-discord #peer{position:static;translate:none;flex-direction:row;text-align:left}.s-discord #peer .pp{width:30px;height:30px}.s-discord .dmtop button{margin-left:auto}
+.s-discord .msg{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;justify-content:stretch;margin:0}.s-discord .msg.head{margin-top:14px}.s-discord .msg .pp{grid-column:1;grid-row:1/span 2;align-self:start;width:40px;height:40px;visibility:hidden}.s-discord .head .pp{visibility:visible}.s-discord .msg:not(.head) .pp{height:0}
+.s-discord .head .meta-d{display:block;grid-column:2;color:#949ba4;font-size:.72rem}.s-discord .meta-d b{color:#fff;font-size:.95rem;margin-right:6px}.s-discord .bubble{grid-column:2;justify-self:start;max-width:100%;padding:1px 0;border-radius:0;background:none!important;color:#dbdee1!important;user-select:none;-webkit-user-select:none}.s-discord .bubble::after{display:none}.s-discord .tools{justify-content:flex-start;margin-left:52px}
+.s-discord .read{display:none}.s-discord #send input[name=text]{background:#383a40;border:0;border-radius:8px}.s-discord #send .go{background:#5865f2}
+.dm .ico g{filter:none}.dm [hidden]{display:none!important}
+.dm .dmtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:0;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}.dmtop a{justify-self:start}.dmtop>button{justify-self:end}
+.dm #peer{position:static;translate:none;min-width:0;max-width:60vw;line-height:1.3}#peer span{min-width:0}#peer b,#peer small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dm.s-discord .dmtop{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+#msgs>*{flex:none}#msgs{overscroll-behavior:contain}
+.dm .msg .bubble{animation:none}.dm .msg.fresh .bubble{animation:bubble .45s cubic-bezier(.2,1.5,.4,1) both;transform-origin:left bottom}.dm .msg.fresh.mine .bubble{transform-origin:right bottom}@keyframes bubble{from{scale:.3;translate:0 24px;opacity:0}}
+.dm .msg.card .bubble{background:#1c1c1e!important;color:#fff!important;padding:0;overflow:hidden;border-radius:18px}.dm .msg.card .bubble::after{display:none}.bubble .fc{width:180px;text-align:left}.bubble .fc img{width:100%;margin:0;border-radius:0;max-height:260px;object-fit:cover}.fc b,.fc small{display:block;padding:0 10px}.fc b{padding-top:8px}.fc small{padding-bottom:10px;opacity:.6}
+.dm .tools.tools{position:fixed;z-index:8;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;min-width:0;margin:auto;display:flex;flex-direction:column;gap:0;overflow:hidden;border-radius:16px;background:#2c2c2e;box-shadow:0 0 0 100vmax #0009;animation:sheet .3s cubic-bezier(.2,1.2,.4,1)}
+.dm .tools.tools button{flex:none;min-height:50px;justify-content:center;background:none;color:#fff;border:0;border-bottom:1px solid #48484a;border-radius:0;font-size:1rem}@keyframes sheet{from{translate:0 100%;opacity:0}}
+.dm button{transition:scale .12s}.dm button:active{scale:.88}.liked{animation:bubble .4s cubic-bezier(.2,1.8,.4,1)}.dm #replybar:not([hidden]){animation:sheet .25s}
+#send .mic{min-height:36px;width:36px;padding:0;border:0;border-radius:50%;background:#2c2c2e;color:#fff}#send input:placeholder-shown~.go{display:none}#send input:not(:placeholder-shown)~.mic{display:none}
+#rec:not([hidden]){display:flex;align-items:center;gap:10px;margin:8px 10px calc(8px + env(safe-area-inset-bottom));animation:sheet .3s}#rec b{flex:1}#rec .send{background:#0a84ff;border:0;color:#fff}.live{width:12px;height:12px;border-radius:50%;background:#ff453a;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2;scale:.7}}
+.vn{display:flex;align-items:center;gap:8px}.vn button{flex:none;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:#fff3;color:inherit}.vn button::after{content:"";border-left:11px solid;border-block:7px solid transparent;margin-left:3px}.vn.on button::after{width:10px;height:12px;margin:0;border-block:0;border-left:3px solid;border-right:3px solid}
+.wave{display:flex;align-items:center;gap:2px;height:26px}.wave i{width:3px;height:var(--h);border-radius:2px;background:currentColor;opacity:.45}.wave i.done{opacity:1}.vn.on .wave i{animation:wave .6s calc(var(--i)*-.09s) ease-in-out infinite alternate}@keyframes wave{to{scale:1 .45}}
+@media(prefers-reduced-motion:reduce){.dm *{animation:none!important}}
+main.enter{animation:page .45s cubic-bezier(.2,.8,.2,1) backwards}@keyframes page{from{opacity:0;translate:36px 0}}
+.enter .grid>*,.enter .review,.enter .day,.enter .prize{animation:rise .45s cubic-bezier(.2,1.2,.4,1) backwards}.enter .grid>:nth-child(2n),.enter .day:nth-child(3n+2),.enter .review:nth-child(2n){animation-delay:.08s}.enter .grid>:nth-child(3n),.enter .day:nth-child(3n){animation-delay:.16s}@keyframes rise{from{opacity:0;translate:0 24px;scale:.94}}
+dialog[open]{animation:zoomin .3s cubic-bezier(.2,1.3,.4,1)}@keyframes zoomin{from{opacity:0;scale:.85}}#menu:not([hidden]){animation:zoomin .2s;transform-origin:top right}
+.dm{animation:chat-in .38s cubic-bezier(.2,.8,.2,1) backwards}@keyframes chat-in{from{translate:100% 0}}
+.dm #pinned:not([hidden]){animation:drop-in .4s}.dmtop .pp{animation:zoomin .5s .2s backwards}#send>*{animation:rise .4s .25s backwards}#send .go:not(:active){rotate:0deg}#send input:focus{border-color:#0a84ff;transition:border-color .3s}
+.films{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;max-height:72dvh;border:0;border-radius:22px 22px 0 0;font-family:-apple-system,Roboto,sans-serif}.films[open]{animation:sheet .38s cubic-bezier(.2,1,.3,1)}
+.films h2{margin:0 0 12px;font-size:1.1rem;text-align:center;font-family:inherit}.films .list button{animation:rise .4s calc(var(--i)*.05s) cubic-bezier(.2,1.3,.4,1) backwards}.films .list img,.films .list .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px}.films span{min-width:0;display:block;overflow-wrap:anywhere}.films small{display:block;opacity:.6}
+.films .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.films .list button{flex-direction:column;justify-content:flex-start;gap:6px;padding:0;border:0;background:none;font-size:.8rem}
+.films.s-iphone{background:#1c1c1ef2;}.films.s-iphone::before{content:"";display:block;width:38px;height:5px;margin:-8px auto 12px;border-radius:5px;background:#636366}
+.films.s-biasa{background:#000;border-top:2px solid #a033ff}.films.s-biasa .list img{border:2px solid #7b4cff}
+.films.s-discord{background:#2b2d31;border-radius:8px 8px 0 0}.films.s-discord h2{text-align:left}.films.s-discord .list{grid-template-columns:1fr;gap:4px}.films.s-discord .list button{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px;border-radius:8px;background:#313338;text-align:left}.films.s-discord .list img,.films.s-discord .list .ph{width:44px;flex:none;border-radius:6px}
+.bubble .fc{transition:scale .2s}.bubble .fc:active{scale:.95}.dm .msg.fresh .fc img{animation:reveal .7s .15s cubic-bezier(.2,.8,.2,1) backwards}@keyframes reveal{from{clip-path:inset(0 0 100% 0);scale:1.15}}
+.dm.s-biasa .msg.card .bubble{border:2px solid transparent;background:linear-gradient(#111,#111) padding-box,linear-gradient(135deg,#a033ff,#3c6cff,#ff5ca8) border-box!important}
+.dm.s-discord .msg.card .bubble{justify-self:start;margin-top:4px;background:#2b2d31!important;border-left:4px solid #5865f2;border-radius:6px}.s-discord .bubble .fc{display:grid;grid-template-columns:72px 140px;grid-template-rows:auto 1fr;padding:8px}.s-discord .fc img,.s-discord .fc .ph{grid-row:1/3;height:108px;border-radius:4px}.s-discord .fc b{padding-top:0}
+.dm.s-discord .msg.fresh .bubble{animation:page .3s backwards}.dm.s-biasa .msg.fresh .bubble{animation:rise .4s cubic-bezier(.2,1.4,.4,1) backwards}
+@media(prefers-reduced-motion:reduce){main,main *,dialog,dialog *,.dm,.dm *{animation:none!important}}
+.dm.s-karcis .msg .pp,.dm.s-jemuran .msg .pp,.dm.s-karcis .bubble::after,.dm.s-jemuran .msg.tail .bubble::after{display:none}.s-karcis [data-a=theme],.s-jemuran [data-a=theme]{visibility:hidden}
+.dm.s-karcis{background:#1a1013;font-family:'Barlow Condensed',sans-serif;font-size:1.15rem}.s-karcis .dmtop{background:#2a171b;border-bottom:2px dashed #f3e4c155}.s-karcis .msg{margin-bottom:6px}
+.s-karcis .msg .bubble{padding:9px 20px;border-radius:6px;color:#2b1a14;background:#f3e4c1;-webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.s-karcis .msg.mine .bubble{background:#d9443b;color:#fff}.dm.s-karcis .msg.card .bubble{background:#f3e4c1!important;color:#2b1a14!important;padding:8px 12px;border-radius:6px}.dm.s-karcis .msg.fresh .bubble{animation:stamp .4s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes stamp{from{scale:1.7;rotate:-9deg;opacity:0}}
+.dm.s-karcis .tools.tools{left:0;right:0;bottom:0;max-width:none;flex-direction:row;gap:3px;padding:14px 8px calc(14px + env(safe-area-inset-bottom));border-radius:0;background:#2a171b;box-shadow:0 0 0 100vmax #000a;animation:page .3s}
+.dm.s-karcis .tools.tools button{flex:1;min-width:0;min-height:74px;padding:4px;background:#f3e4c1;color:#2b1a14;border:0;border-right:3px dashed #2a171b;border-radius:4px;animation:tear-in .45s cubic-bezier(.3,1.5,.5,1) backwards}.s-karcis .tools button:nth-child(2){animation-delay:.07s!important}.s-karcis .tools button:nth-child(3){animation-delay:.14s!important}.s-karcis .tools button:nth-child(4){animation-delay:.21s!important}@keyframes tear-in{from{translate:-40px 30px;rotate:-14deg;opacity:0}}
+.dm.s-jemuran{background:linear-gradient(#bfdcee,#eaf4ee);color:#24333d}.s-jemuran .dmtop{background:#fffc;border-color:#8b6b4a}.s-jemuran #msgs time,.s-jemuran .read,.s-jemuran #peer small{color:#47606f}.s-jemuran #send input,.s-jemuran #send .photo,.s-jemuran #send .film-btn,.s-jemuran #send .mic,.s-jemuran #rec b{color:#24333d;background:#fff}
+.s-jemuran .msg{position:relative;padding-top:16px;margin:0}.s-jemuran .msg::before{content:"";position:absolute;left:-12px;right:-12px;top:17px;border-top:2px solid #8b6b4a}
+.s-jemuran .msg .bubble{border-radius:2px;background:#fff;color:#24333d;padding:14px 14px 10px;box-shadow:2px 4px 8px #0003;rotate:-1.6deg;transform-origin:top center}.s-jemuran .msg.mine .bubble{background:#fff2a8;rotate:1.6deg}
+.s-jemuran .msg .bubble::before{content:"";position:absolute;top:-9px;left:calc(50% - 5px);width:10px;height:22px;border-radius:3px;background:linear-gradient(#d9a066 45%,#7a5230 45% 55%,#d9a066 55%)}
+.dm.s-jemuran .msg.card .bubble{background:#fff!important;color:#24333d!important;overflow:visible;border-radius:2px;padding:14px 8px 8px}.dm.s-jemuran .msg.fresh .bubble{animation:swing 1s ease-out backwards}@keyframes swing{0%{transform:rotate(12deg);opacity:0}30%{transform:rotate(-8deg);opacity:1}55%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}}
+.dm.s-jemuran .tools.tools{top:0;bottom:auto;flex-direction:row;justify-content:center;gap:8px;padding:calc(20px + env(safe-area-inset-top)) 6px 16px;left:0;right:0;max-width:none;border-radius:0 0 14px 14px;border-bottom:3px solid #8b6b4a;background:#eaf4ee;box-shadow:0 0 0 100vmax #0007;animation:hang-down .35s}
+.dm.s-jemuran .tools.tools button{flex:1;min-width:0;min-height:70px;padding:8px 4px;background:#fff2a8;color:#24333d;border:0;border-top:7px solid #d9a066;border-radius:2px;transform-origin:top;animation:swing 1.1s ease-out backwards}@keyframes hang-down{from{translate:0 -100%}}
+.dm.s-biasa .tools.tools{position:static;flex-direction:row;width:max-content;max-width:100%;margin:2px 0 10px;padding:4px;border-radius:30px;background:linear-gradient(135deg,#a033ff,#3c6cff);box-shadow:0 6px 20px #3c6cff66;align-self:flex-start;animation:zoomin .25s}.dm.s-biasa .tools.mine{align-self:flex-end}.dm.s-biasa .tools.tools button{min-height:38px;padding:4px 12px;border:0;font-size:.85rem}
+.dm.s-discord .tools.tools{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,130px));gap:4px;margin:4px 0 8px 52px;padding:6px;align-self:flex-start;border-radius:8px;background:#111214;box-shadow:0 8px 18px #0008;animation:page .2s}.dm.s-discord .tools.tools button{min-height:40px;border:0;border-radius:4px;background:#2b2d31;font-size:.85rem}.s-discord .tools button:active{background:#5865f2!important}
+.films.s-karcis{background:#2a171b;border-top:3px dashed #f3e4c1}.films.s-karcis .list button{padding:5px;border-radius:6px;background:#f3e4c1;color:#2b1a14}
+.films.s-jemuran{background:#eaf4ee;color:#24333d;border-top:3px solid #8b6b4a}.films.s-jemuran .list button{padding:12px 5px 6px;background:#fff;color:#24333d;border-top:8px solid #d9a066;border-radius:2px}
+.enter .grid>:nth-child(n+7),.enter .review:nth-child(n+5),.enter .day,.enter .prize:nth-child(n+7){animation:none}
+.skel{animation:p 1.2s infinite alternate;background:var(--card)}
+#push,.films.s-iphone{background:#1c1c1e}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.grid>*{min-width:0}
+</style></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><span id="who"></span><button class="avbtn" data-a="menu" aria-label="Menu profil" aria-haspopup="true"><i id="ava"></i></button><div id="menu" hidden><a href="#chat">Pesan <b id="unread" hidden></b></a><a href="#reward">Reward</a><a href="#settings">Pengaturan</a><button data-a="logout">Keluar</button></div></div></header>
+<a id="notice" href="#chat" hidden></a><main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, onDisconnect, query, limitToLast, ref, get, set, update, remove, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+// Penyesuaian kecil agar kode memakai Realtime Database
+const getFirestore = app => getDatabase(app);
+let root;
+const collection = (d, k) => (root = d, k);
+const doc = (a, k, id) => {
+  if (k === undefined) { const key = push(ref(root, a)).key; return { id: key, path: a + '/' + key }; }
+  root = a; return { id, path: k + '/' + id }; };
+const at = r => ref(root, r.path);
+const setDoc = (r, v) => set(at(r), v), updateDoc = (r, v) => update(at(r), v), deleteDoc = r => remove(at(r));
+const getDoc = async r => { const x = await get(at(r)); return { exists: () => x.exists(), data: () => x.val() }; };
+const onSnapshot = (k, ok, err) => onValue(ref(root, k), x => ok({ docs: Object.entries(x.val() || {}).map(([id, v]) => ({ id, data: () => v })) }), err);
+const writeBatch = () => { const u = {}; return {
+  set: (r, v) => { u[r.path] = v; }, delete: r => { u[r.path] = null; },
+  update: (r, v) => Object.entries(v).forEach(([k, x]) => { u[r.path + '/' + k] = x; }),
+  commit: () => update(ref(root), u) }; };
+
+// ===== GANTI DENGAN ALAMAT CLOUDFLARE WORKER-MU =====
+// Webhook Discord TIDAK disimpan di sini, tapi sebagai Secret di Worker.
+const NOTIFY_URL = 'https://cinema-notif.limgarafalimgga.workers.dev/';
+
+// Config Firebase web memang boleh publik; dilindungi Rules dan pembatasan API key.
+const config = {
+  apiKey: "AIzaSyDdkXys8-2Z1irLJrLfIODjgqkL0LmCn_k",
+  authDomain: "cinemalistwish.firebaseapp.com",
+  projectId: "cinemalistwish",
+  appId: "1:1086099017981:web:7d03d0d1e44ab7e9236e94",
+  databaseURL: "https://cinemalistwish-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
-const reply = (status, text) => new Response(text, { status, headers: cors });
-const cut = v => String(v || '-').slice(0, 1000);
 
-const uidOf = t => JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id;
-const json = d => new Response(JSON.stringify(d), { headers: { ...cors, 'Content-Type': 'application/json' } });
-const img = (p, w) => p ? `https://image.tmdb.org/t/p/${w}${p}` : '';
-const brief = (x, type) => ({ key: `${type}:${x.id}`, title: x.title || x.name, year: (x.release_date || x.first_air_date || '').slice(0, 4),
-  poster: img(x.poster_path, 'w500'), tmdbRating: Math.round(x.vote_average * 10) / 10 });
 
-async function tmdb(input, token, env) {
-  const ok = await fetch(`${DB}/movies.json?shallow=true&auth=${encodeURIComponent(token)}`);
-  if (!ok.ok || !USERS.includes(uidOf(token))) return reply(403, 'Forbidden');
-  if (input.action === 'redeem') {
-    if (!/^[\w-]+$/.test(input.id)) return reply(400, 'Bad id');
-    const read = async p => (await fetch(`${DB}/${p}.json?auth=${encodeURIComponent(token)}`)).json();
-    const uid = uidOf(token), c = await read('reward/claims/' + input.id);
-    if (!c || c.by !== uid || Date.now() - c.at > 10 * 60 * 1000) return reply(403, 'Forbidden');
-    const [item, earned, claims, adjust] = await Promise.all([read('reward/items/' + c.item), read('reward/earned/' + uid), read('reward/claims'), read('reward/adjust')]);
-    const left = Object.keys(earned || {}).length - Object.values(claims || {}).filter(x => x.by === uid).reduce((n, x) => n + x.cost, 0)
-      + Object.values(adjust || {}).filter(a => a.uid === uid).reduce((n, a) => n + a.amount, 0);
-    if (left < 0) return reply(409, 'Tiket kurang');
-    const name = uid === USERS[0] ? 'Lingga' : 'Felly';
-    const file = item?.image?.startsWith('data:image/png') ? await (await fetch(item.image)).blob() : null;
-    const body = new FormData();
-    body.append('payload_json', JSON.stringify({ username: 'Cinema Journal Reward', allowed_mentions: { parse: [] }, embeds: [{
-      color: 0xF5C542, author: { name: 'PENUKARAN TIKET' }, title: `🎁 ${cut(c.name).slice(0, 200)}`,
-      description: `✨ **${name}** baru saja menukar tiketnya!\n━━━━━━━━━━━━━━`,
-      fields: [{ name: '🎟️ Harga', value: `**${Number(c.cost)} tiket**`, inline: true }, { name: '👛 Sisa tiket', value: `**${left} tiket**`, inline: true }],
-      image: file ? { url: 'attachment://reward.png' } : undefined,
-      footer: { text: 'Cinema Journal • Waktunya ditepati ya' }, timestamp: new Date(c.at).toISOString()
-    }] }));
-    if (file) body.append('files[0]', file, 'reward.png');
-    const sent = await fetch(env.DISCORD_REWARD_WEBHOOK_URL, { method: 'POST', body });
-    return sent.ok ? json({}) : reply(502, 'Discord gagal');
-  }
-  if (input.action === 'ping') {
-    const name = uidOf(token) === USERS[0] ? 'Lingga' : 'Felly';
-    const sent = await fetch(env.DISCORD_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: `Pesan baru dari ${name}: ${ORIGIN}/#chat`, allowed_mentions: { parse: [] } }) });
-    return sent.ok ? json({}) : reply(502, 'Discord gagal');
-  }
-  if (input.action === 'notify') {
-    const uid = uidOf(token), other = USERS.find(u => u !== uid), chat = input.kind !== 'nonton';
-    const target = await (await fetch(`${DB}/profiles/${other}/fcm.json?auth=${encodeURIComponent(token)}`)).json();
-    if (typeof target !== 'string') return json({ status: 'HP pasangan belum terdaftar. Buka aplikasinya, login, tunggu 10 detik.' });
-    if (!env.FCM_SERVICE_ACCOUNT) return json({ status: 'Secret FCM_SERVICE_ACCOUNT belum diisi di Cloudflare.' });
-    const name = uid === USERS[0] ? 'Lingga' : 'Felly';
-    try {
-      const error = await sendPush(env, target, chat ? `Pesan baru dari ${name}` : `${name} sudah nonton`, chat ? 'Ketuk untuk membuka chat' : 'Giliranmu menekan Sudah nonton', chat ? '#chat' : '#movies');
-      return json({ status: error || 'Terkirim ke HP pasangan.' });
-    } catch (e) { return json({ status: 'Isi FCM_SERVICE_ACCOUNT rusak: ' + e.message }); }
-  }
-  const call = async (path, q = {}) => {
-    const r = await fetch(`https://api.themoviedb.org/3/${path}?${new URLSearchParams({ language: 'en-US', ...q })}`,
-      { headers: { Authorization: 'Bearer ' + env.TMDB_TOKEN } });
-    if (!r.ok) return Promise.reject(new Error('tmdb'));
-    return r.json();
+const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const toast = m => { const t = $('#toast'); t.textContent = m; t.className = 'on'; setTimeout(() => t.className = '', 2800); };
+const fail = e => { console.error(e); toast('Gagal: ' + (e.code || e.message)); };
+if (!config.apiKey) { app.innerHTML = '<div class="empty">Firebase belum dikonfigurasi. Isi bagian config di index.html.</div>'; throw new Error('no config'); }
+const fb = initializeApp(config), auth = getAuth(fb), db = getFirestore(fb);
+let enterTimer, me, data = {}, unsubs = [], route = '';
+const f = { q: '', genre: '', status: '', sort: 'new', user: '' };
+const admin = () => me.role === 'admin';
+const time = x => typeof x === 'number' ? x : Date.now();
+const date = x => new Date(time(x)).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const newest = k => [...(data[k] || [])].sort((a, b) => time(b.updatedAt || b.createdAt) - time(a.updatedAt || a.createdAt));
+const revs = id => (data.reviews || []).filter(r => r.movieId === id);
+const rate = (id, n) => revs(id).find(r => r.username === n)?.rating;
+const scores = id => ['Lingga', 'Felly'].map(n => `<div class="score"><b>${rate(id, n) ?? '-'}</b><span>${n}</span></div>`).join('');
+const img = m => m.poster ? `<img src="${esc(m.poster)}" alt="Poster ${esc(m.title)}" loading="lazy" decoding="async">` : '<div class="ph"></div>';
+const length = m => [m.episodes && `${m.episodes} eps`, m.duration && `${m.duration} mnt`].filter(Boolean).join(' · ');
+const AV = { headset: 'Wajib headset', layar: 'Wajib layar gede', dua: 'Headset + layar gede' };
+const avTag = m => AV[m.av] ? `<span class="av">${icon(m.av === 'layar' ? 'M3 5h18v12H3zM9 21h6M12 17v4' : 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z')} ${AV[m.av]}</span>` : '';
+const card = m => `<a class="film" href="#movie/${m.id}"><div class="art">${img(m)}<i class="dot ${m.status === 'watched' ? 'watched' : ''}" title="${m.status === 'watched' ? 'Watched' : 'Upcoming'}"></i></div><h3>${esc(m.title)}</h3><div class="meta small">${[esc(m.year), esc(length(m))].filter(Boolean).join(' · ')}</div><div class="small">${m.tmdbRating ? `<b class="gold">★ ${esc(m.tmdbRating)}</b> · ` : ''}L ${rate(m.id, 'Lingga') ?? '-'} · F ${rate(m.id, 'Felly') ?? '-'}</div>${avTag(m)}</a>`;
+const empty = t => `<div class="empty">${t}</div>`;
+const opts = (list, v) => list.map(([val, t]) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
+const genres = () => [...new Set((data.movies || []).flatMap(m => m.genre.split(',').map(g => g.trim())))].filter(Boolean).sort();
+const review = r => { const m = data.movies.find(x => x.id === r.movieId) || {}; const edited = time(r.updatedAt) - time(r.createdAt) > 1000;
+  return `<article class="review"><a class="film" href="#movie/${r.movieId}">${img(m)}</a><div><h3>${esc(m.title)}</h3><b>${esc(r.username)}: ${r.rating}/10</b><p>${esc(r.note)}</p><p class="meta">Alasan: ${esc(r.reason)}</p><small class="meta">${date(r.createdAt)}${edited ? ', diperbarui ' + date(r.updatedAt) : ''}</small>${r.userId === me.uid ? `<div class="row"><button data-a="review" data-id="${r.movieId}">Edit</button><button class="ghost" data-a="delReview" data-id="${r.id}">Hapus</button></div>` : ''}</div></article>`; };
+
+function shell() {
+  const [page, id] = (location.hash.slice(1) || 'home').split('/');
+  route = location.hash;
+  paint();
+  app.classList.remove('enter');
+  if (page !== 'chat') { void app.offsetWidth; app.classList.add('enter'); clearTimeout(enterTimer); enterTimer = setTimeout(() => app.classList.remove('enter'), 900); }
+  document.querySelectorAll('nav a').forEach(a => a.className = a.hash === '#' + page ? 'on' : '');
+  const search = '<input data-f="q" type="search" placeholder="Cari judul" aria-label="Cari judul">';
+  const bars = {
+    movies: `<h1>Movies</h1><div class="row">${search}<select data-f="genre" aria-label="Genre">${opts([['', 'Semua genre'], ...genres().map(g => [g, g])], f.genre)}</select><select data-f="status" aria-label="Status">${opts([['', 'Semua status'], ['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], f.status)}</select><select data-f="sort" aria-label="Urutkan">${opts([['new', 'Terbaru ditambahkan'], ['rating', 'Rating tertinggi'], ['review', 'Ulasan terbaru']], f.sort)}</select>${admin() ? '<button class="red" data-a="find">Add Movie</button>' : ''}<button data-a="surprise">Surprise Me</button></div>`,
+    reviews: `<h1>Reviews</h1><div class="row"><select data-f="user" aria-label="Pengulas">${opts([['', 'All Reviews'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select></div>`,
+    wishlist: `<h1>Wishlist</h1><div class="row">${search}<select data-f="user" aria-label="Ditambahkan oleh">${opts([['', 'Semua'], ['Lingga', 'Lingga'], ['Felly', 'Felly']], f.user)}</select><button class="red" data-a="wish">Add to Wishlist</button><button data-a="wheel">🎡 Roda Putar</button></div>`
   };
-  try {
-    if (input.action === 'search') {
-      const d = await call('search/multi', { query: String(input.q).slice(0, 100) });
-      return json(d.results.filter(x => ['movie', 'tv'].includes(x.media_type)).slice(0, 8).map(x => brief(x, x.media_type)));
-    }
-    if (input.action === 'person') {
-      const d = await call('search/person', { query: String(input.q).slice(0, 100) });
-      return json(d.results.slice(0, 8).map(p => ({ id: p.id, name: p.name, photo: img(p.profile_path, 'w185'), dept: p.known_for_department })));
-    }
-    if (input.action === 'works') {
-      if (!/^\d+$/.test(String(input.id))) return reply(400, 'Bad id');
-      const d = await call(`person/${input.id}/combined_credits`);
-      const list = input.role === 'director' ? d.crew.filter(x => x.job === 'Director') : d.cast.filter(x => !(x.genre_ids || []).some(g => g === 10764 || g === 10767));
-      const unique = [...new Map(list.map(x => [x.media_type + x.id, x])).values()].sort((a, b) => b.popularity - a.popularity);
-      return json(unique.slice(0, 20).map(x => brief(x, x.media_type)));
-    }
-    if (input.action === 'detail') {
-      const [type, n] = String(input.key).split(':');
-      if (!['movie', 'tv'].includes(type) || !/^\d+$/.test(n)) return reply(400, 'Bad key');
-      const [d, lokal] = await Promise.all([call(`${type}/${n}`), call(`${type}/${n}`, { language: 'id-ID' })]);
-      return json({ ...brief(d, type), genre: d.genres.map(g => g.name).join(', '),
-        duration: String(d.runtime || d.episode_run_time?.[0] || d.last_episode_to_air?.runtime || ''),
-        episodes: type === 'tv' ? String(d.number_of_episodes || '') : '',
-        description: lokal.overview || d.overview || '', backdrop: img(d.backdrop_path, 'w1280') });
-    }
-    const type = input.type === 'movie' ? 'movie' : 'tv';
-    const q = { 'vote_count.gte': '5', without_genres: type === 'tv' ? '16,10764,10767' : '16' };
-    if (['KR', 'JP', 'CN'].includes(input.country)) q.with_origin_country = input.country;
-    if (input.genre === 'romance') q[type === 'tv' ? 'with_keywords' : 'with_genres'] = type === 'tv' ? '9840' : '10749';
-    else if (/^\d+$/.test(input.genre)) q.with_genres = input.genre;
-    const MOOD = { sedih: ['tragedy', 'tearjerker', 'terminal illness'], bahagia: ['feel good'], manis: ['first love'],
-      healing: ['friendship', 'slice of life'], balas: ['revenge'], sekolah: ['high school'], kantor: ['office romance'],
-      waktu: ['time travel'], sejarah: ['historical drama', 'period drama'], medis: ['hospital'] };
-    const GENRE = { lucu: '35', tegang: type === 'tv' ? '9648' : '53', fantasi: type === 'tv' ? '10765' : '14' };
-    const join = (key, id) => { q[key] = q[key] ? q[key] + ',' + id : id; };
-    if (GENRE[input.mood]) join('with_genres', GENRE[input.mood]);
-    if (MOOD[input.mood]) {
-      const ids = await Promise.all(MOOD[input.mood].map(async name => {
-        const found = (await call('search/keyword', { query: name })).results;
-        return (found.find(k => k.name === name) || found[0])?.id;
-      }));
-      const any = ids.filter(Boolean).join('|');
-      if (!any) return json({});
-      join('with_keywords', any);
-    }
-    const [min, max] = String(input.length || '').split('-');
-    if (max) { q['with_runtime.gte'] = min; q['with_runtime.lte'] = max; }
-    let d = await call('discover/' + type, q);
-    const page = 1 + Math.floor(Math.random() * Math.min(d.total_pages, 10));
-    if (page > 1) d = await call('discover/' + type, { ...q, page });
-    const x = d.results[Math.floor(Math.random() * d.results.length)];
-    return json(x ? { key: `${type}:${x.id}` } : {});
-  } catch (e) { return reply(502, 'TMDB gagal'); }
+  app.innerHTML = (bars[page] || '') + '<div id="out"></div>';
+  if ($('[data-f=q]')) $('[data-f=q]').value = f.q;
+  render();
 }
 
-const b64 = x => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function sendPush(env, target, title, body, hash) {
-  const sa = JSON.parse(env.FCM_SERVICE_ACCOUNT), now = Math.floor(Date.now() / 1000);
-  const unsigned = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64(JSON.stringify({ iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
-  const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
-  const sign = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned));
-  const auth = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST',
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: unsigned + '.' + b64(sign) }) })).json();
-  const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, { method: 'POST',
-    headers: { Authorization: 'Bearer ' + auth.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: { token: target, notification: { title, body }, data: { hash },
-      android: { priority: 'high', notification: { channel_id: 'pesan' } } } }) });
-  if (res.ok) return '';
-  return `FCM menolak (${res.status}): ${(await res.text()).replace(/\s+/g, ' ').slice(0, 160)}`;
-}
-
-export default {
-  async fetch(req, env) {
-    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-    if (req.method !== 'POST' || req.headers.get('Origin') !== ORIGIN) return reply(403, 'Forbidden');
-    try {
-      const token = (req.headers.get('Authorization') || '').replace('Bearer ', '');
-      const input = await req.json();
-      if (!token) return reply(401, 'Ditolak');
-      if (input.action) return tmdb(input, token, env);
-      const { id } = input;
-      if (!/^[\w-]+$/.test(id)) return reply(400, 'Bad request');
-
-      // Firebase menolak token palsu atau kedaluwarsa di sini
-      const read = async path => {
-        const r = await fetch(`${DB}/${path}.json?auth=${encodeURIComponent(token)}`);
-        if (!r.ok) throw new Error('db ' + r.status);
-        return r.json();
-      };
-      const r = await read('reviews/' + id);
-      const uid = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id;
-      if (!r || !USERS.includes(uid) || r.userId !== uid) return reply(403, 'Forbidden');
-      if (Date.now() - r.createdAt > 10 * 60 * 1000) return reply(409, 'Ulasan lama');
-      if (!/^[\w-]+$/.test(r.movieId)) return reply(400, 'Bad movie');
-      const m = (await read('movies/' + r.movieId)) || {};
-
-      const file = /^(data:image\/|https:\/\/image\.tmdb\.org\/)/.test(m.poster || '') ? await (await fetch(m.poster)).blob() : null;
-      const body = new FormData();
-      body.append('payload_json', JSON.stringify({
-        username: 'Cinema Journal', allowed_mentions: { parse: [] },
-        embeds: [{
-          color: 0xE50920, author: { name: 'CINEMA JOURNAL' }, title: '🎬 New Review',
-          image: file ? { url: 'attachment://poster.jpg' } : undefined,
-          fields: [
-            { name: '🎞️ Movie', value: cut(m.title) },
-            { name: '👤 Reviewed By', value: cut(r.username), inline: true },
-            { name: '⭐ Rating', value: `**${Number(r.rating)}/10**`, inline: true },
-            { name: '📝 Personal Notes', value: cut(r.note) },
-            { name: '💭 Why This Rating?', value: cut(r.reason) }
-          ],
-          footer: { text: `PRIVATE MOVIE DIARY • Review ID: ${id}` },
-          timestamp: new Date(r.createdAt).toISOString()
-        }]
-      }));
-      if (file) body.append('files[0]', file, 'poster.jpg');
-      const res = await fetch(env.DISCORD_WEBHOOK_URL, { method: 'POST', body });
-      return res.ok ? reply(200, 'OK') : reply(502, 'Discord gagal');
-    } catch (e) {
-      return reply(401, 'Ditolak');
-    }
+function render() {
+  const out = $('#out'); if (!out) return;
+  if (!['movies', 'reviews', 'wishlist'].every(k => data[k])) return out.innerHTML = `<div class="grid" role="status" aria-label="Memuat data">${'<div><div class="skel ph"></div><div class="skel line"></div><div class="skel line short"></div></div>'.repeat(6)}</div>`;
+  earn();
+  const [page, id] = (location.hash.slice(1) || 'home').split('/');
+  const q = f.q.toLowerCase(), match = m => m.title.toLowerCase().includes(q);
+  const movies = newest('movies').sort((a, b) => time(b.createdAt) - time(a.createdAt));
+  if (page === 'movies') {
+    const last = m => Math.max(0, ...revs(m.id).map(r => time(r.updatedAt)));
+    const avg = m => { const r = revs(m.id); return r.length ? r.reduce((s, x) => s + x.rating, 0) / r.length : 0; };
+    let list = movies.filter(m => match(m) && (!f.genre || m.genre.includes(f.genre)) && (!f.status || m.status === f.status));
+    if (f.sort !== 'new') list.sort((a, b) => f.sort === 'rating' ? avg(b) - avg(a) : last(b) - last(a));
+    out.innerHTML = `<div class="grid">${list.map(card).join('') || empty('Belum ada film yang cocok.')}</div>`;
+  } else if (page === 'reviews') {
+    out.innerHTML = newest('reviews').filter(r => !f.user || r.username === f.user).map(review).join('') || empty('Belum ada ulasan. Buka sebuah film lalu tulis ulasan pertama.');
+  } else if (page === 'wishlist') {
+    out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film"><div class="art">${img(w)}<i class="dot" title="Upcoming"></i></div><h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}<br>Menunggu ${Math.max(0, Math.floor((Date.now() - time(w.createdAt)) / 864e5))} hari</div>${avTag(w)}<div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
+  } else if (page === 'calendar') {
+    out.innerHTML = planner();
+  } else if (page === 'chat') {
+    chatPage(out);
+  } else if (page === 'settings') {
+    settingsPage(out);
+  } else if (page === 'reward') {
+    rewardPage(out);
+  } else if (page === 'movie') {
+    const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
+    out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)} ${avTag(m)}</p>${doneBox(m.id)}<div class="row">${scores(m.id)}</div><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${m.title} ${m.year} trailer`)}">Tonton Trailer</a><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
+  } else {
+    const hero = movies[0], rv = data.reviews;
+    const mean = n => { const r = rv.filter(x => x.username === n); return r.length ? (r.reduce((s, x) => s + x.rating, 0) / r.length).toFixed(1) : '-'; };
+    const recent = [...new Set(newest('reviews').map(r => r.movieId))].map(i => movies.find(m => m.id === i)).filter(Boolean).slice(0, 6);
+    out.innerHTML = (hero ? `<section class="hero" style="background-image:url('${esc(encodeURI(hero.backdrop || hero.poster).replace(/'/g, '%27'))}')">${img(hero)}<div><h1>${esc(hero.title)}</h1><p class="meta">${esc(hero.year)}, ${esc(hero.genre)}, ${esc(length(hero))}</p><div class="row">${scores(hero.id)}</div><a class="btn red" href="#movie/${hero.id}">View Details</a></div></section>` : empty('Katalog masih kosong. Lingga bisa menambahkan film di halaman Movies.'))
+      + `<h2>Recently Reviewed</h2><div class="grid">${recent.map(card).join('') || empty('Belum ada film yang diulas.')}</div><div class="stats">${[['Film', movies.length], ['Ulasan', rv.length], ['Rata-rata Lingga', mean('Lingga')], ['Rata-rata Felly', mean('Felly')], ['Wishlist', data.wishlist.length]].map(([t, v]) => `<div class="score"><b>${v}</b><span>${t}</span></div>`).join('')}</div><div class="row"><button class="red" data-a="wrapped">🎁 Wrapped Tahunan</button></div>`;
   }
+}
+
+const upload = (n, label, old, need) => `<label>${label}<input type="file" name="${n}" accept="image/*" ${need && !old ? 'required' : ''}></label>`;
+// Gambar dikecilkan lalu disimpan sebagai teks di database (tanpa Cloud Storage).
+async function shrink(file, width, limit) {
+  const bmp = await createImageBitmap(file), c = document.createElement('canvas');
+  for (let w = Math.min(width, bmp.width), q = .82; w > 150; w = Math.round(w * .85), q = .72) {
+    c.width = w; c.height = Math.round(bmp.height * w / bmp.width);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', q); if (url.length <= limit) return url;
+  }
+  throw new Error('Gambar terlalu besar, pilih gambar lain');
+}
+function modal(title, body, save, old = {}) {
+  dlg.innerHTML = `<form><h2 style="margin:0">${title}</h2>${body}<button class="red">Simpan</button><button type="button" data-a="close">Batal</button></form>`;
+  dlg.querySelector('form').onsubmit = async e => { e.preventDefault(); const b = e.submitter; b.disabled = true;
+    try { const v = Object.fromEntries(new FormData(e.target));
+      for (const [k, width, limit] of [['poster', 500, 150000], ['backdrop', 1280, 350000]])
+        if (k in v) v[k] = v[k].size ? await shrink(v[k], width, limit) : old[k] || '';
+      await save(v); dlg.close(); toast('Tersimpan'); } catch (x) { fail(x); b.disabled = false; } };
+  dlg.showModal();
+}
+const field = (n, label, v = '', extra = 'required') => `<label>${label}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
+const basic = m => field('title', 'Judul', m.title) + upload('poster', 'Poster (pilih dari galeri)', m.poster, true) + field('year', 'Tahun rilis', m.year, 'type="number" min="1888" max="2100" required') + field('genre', 'Genre (pisahkan dengan koma)', m.genre) + `<label>Audio/Visual Experience<select name="av">${opts([['', 'Biasa'], ...Object.entries(AV)], m.av || '')}</select></label>`;
+const addWish = (id, m) => setDoc(doc(db, 'wishlist', id), { movieId: id, title: m.title, poster: m.poster, year: String(m.year), genre: m.genre, av: m.av || '', duration: m.duration || '', episodes: m.episodes || '', description: m.description || '', backdrop: m.backdrop || '', tmdbRating: m.tmdbRating || 0, addedBy: me.uid, addedByName: me.name, createdAt: serverTimestamp() });
+
+async function notify(id) {
+  try {
+    const token = await auth.currentUser.getIdToken();
+    const res = await fetch(NOTIFY_URL, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    if (!res.ok) throw new Error(res.status);
+  } catch (e) { console.warn(e); toast('Discord gagal: ' + e.message); }
+}
+async function api(payload) {
+  const res = await fetch(NOTIFY_URL, { method: 'POST', body: JSON.stringify(payload),
+    headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type': 'application/json' } });
+  if (!res.ok) throw new Error('API ' + res.status);
+  return res.json();
+}
+let picked;
+const star = m => m.tmdbRating ? `★ ${esc(m.tmdbRating)}/10` : '';
+const credit = '<small class="meta">Data dari TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</small>';
+function panel(title, body, onsubmit) {
+  dlg.innerHTML = `<h2 style="margin:0 0 12px">${title}</h2>${body}<div id="res"></div><div class="row"><button data-a="close">Tutup</button></div>${credit}`;
+  const form = dlg.querySelector('form');
+  if (form) form.onsubmit = e => { e.preventDefault(); onsubmit(Object.fromEntries(new FormData(form))).catch(fail); };
+  if (!dlg.open) dlg.showModal();
+}
+async function preview(key, again) {
+  const m = picked = await api({ action: 'detail', key });
+  $('#res').innerHTML = `<div class="row">${img(m)}</div><h3>${esc(m.title)} (${esc(m.year)})</h3><p>${star(m)}</p><p class="meta">${esc(m.genre)} · ${esc(length(m))}</p><p>${esc(m.description)}</p><div class="row">${admin() ? `<select id="st" aria-label="Status">${opts([['upcoming', 'Upcoming Watch'], ['watched', 'Watched']])}</select><button class="red" data-a="addMovie">+ Add to Movies</button>` : '<button class="red" data-a="addWishPick">+ Add to Wishlist</button>'}${again ? '<button data-a="again">Acak lagi</button>' : ''}</div>`;
+}
+const exists = m => data.movies.some(x => x.title.toLowerCase() === m.title.toLowerCase() && String(x.year) === m.year);
+const roll = async () => {
+  const v = Object.fromEntries(new FormData(dlg.querySelector('form')));
+  $('#res').textContent = 'Mengacak...';
+  const { key } = await api({ action: 'surprise', ...v });
+  if (key) await preview(key, true); else $('#res').textContent = 'Tidak ada yang cocok, longgarkan filternya.';
 };
+const select = (n, label, list) => `<label>${label}<select name="${n}">${opts(list)}</select></label>`;
+let spinRot = 0, slides = [], slide = 0;
+function wrappedSlides(year) {
+  const rv = data.reviews.filter(r => new Date(time(r.createdAt)).getFullYear() === year);
+  const film = id => data.movies.find(m => m.id === id);
+  const seen = [...new Set(rv.map(r => r.movieId))].map(film).filter(Boolean);
+  if (!seen.length) return [`Belum ada ulasan di ${year}.`];
+  const hours = Math.round(seen.reduce((s, m) => s + (Number(m.duration) || 0) * (Number(m.episodes) || 1), 0) / 60);
+  const count = {}; seen.forEach(m => String(m.genre || '').split(',').map(g => g.trim()).filter(Boolean).forEach(g => count[g] = (count[g] || 0) + 1));
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => esc(x[0])).join('<br>') || '-';
+  const best = n => { const r = rv.filter(x => x.username === n && film(x.movieId)).sort((a, b) => b.rating - a.rating)[0]; return r ? `Juara versi ${n}<b>${esc(film(r.movieId).title)}</b>${r.rating}/10` : `${n} belum mengulas tahun ini`; };
+  const pairs = seen.map(m => { const get = n => rv.find(r => r.movieId === m.id && r.username === n)?.rating; const a = get('Lingga'), b = get('Felly'); return a && b ? { m, d: Math.abs(a - b) } : null; }).filter(Boolean).sort((a, b) => a.d - b.d);
+  return [`Cinema Wrapped<b>${year}</b>Lingga & Felly`, `Kalian menamatkan<b>${seen.length} judul</b>${rv.length} ulasan`, `Perkiraan waktu nonton<b>${hours} jam</b>`, `Genre teratas<b>${top}</b>`, best('Lingga'), best('Felly'),
+    ...(pairs.length ? [`Paling kompak<b>${esc(pairs[0].m.title)}</b>selisih ${pairs[0].d}`] : []),
+    ...(pairs.length > 1 ? [`Paling beda pendapat<b>${esc(pairs.at(-1).m.title)}</b>selisih ${pairs.at(-1).d}`] : [])];
+}
+function showSlide() {
+  dlg.innerHTML = `<div class="wrap"><div>${slides[slide]}</div></div><div class="row"><small class="meta">${slide + 1}/${slides.length}</small>${slide < slides.length - 1 ? '<button class="red" data-a="next">Lanjut</button>' : ''}<button data-a="close">Tutup</button></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+const sticker = (color, shade, lines) => `<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#pencil)"><path d="${shade}" stroke="${color}" stroke-width="3.2" opacity=".65"/><path d="${lines}" stroke="#3f3a39" stroke-width="1.3"/><path d="${lines}" stroke="#3f3a39" stroke-width=".6" opacity=".6" transform="rotate(2.5 20 20) translate(.4 -.3)"/></g></svg>`;
+const STICK = {
+  popcorn: ['Popcorn', sticker('#e8796f', 'M13 21l2 13M20 20v15M27 21l-2 13', 'M9 16L13 36L28 35L31 16L9 17M10 16C5 13 8 7 13 9C13 3 21 3 22 7C26 3 33 7 30 11C35 12 34 16 30 16M16 25h.3M24 25h.3M18 29q2 2 4 0')],
+  love: ['Sayang', sticker('#ee8aa0', 'M9 16l7-6M10 22l14-12M15 27l17-15M21 30l9-8', 'M20 35C11 28 4 22 5 14C6 6 16 5 20 13C23 5 35 5 35 15C35 23 28 28 19 36M14 18h.3M25 18h.3M16 23q4 4 8-1')],
+  star: ['Seru', sticker('#eab93c', 'M14 18l7-6M13 25l13-12M17 28l12-11M18 32l5-4', 'M20 3L25 14L37 15L28 23L32 35L20 29L9 36L12 23L3 15L15 14L20 4M16 20h.3M24 20h.3M17 24q3 3 6 0')],
+  cry: ['Nangis', sticker('#6fa8d6', 'M12 28l5-7M16 32l12-15M23 33l7-9', 'M21 4C16 13 8 20 9 27C10 39 31 39 31 26C31 19 25 13 20 4M15 24l3 1M26 24l-3 1M16 31q4-4 8 0M15 27v4M26 27v4')],
+  moon: ['Begadang', sticker('#a78fd0', 'M8 20l5-3M9 27l8-6M15 32l9-7M24 33l6-5', 'M26 4C13 3 4 12 5 22C6 37 29 41 36 28C25 33 15 24 18 15C19 10 22 6 27 4M10 21q2 2 4 0M27 9h6l-6 6h7')],
+  cat: ['Meong', sticker('#d89a62', 'M10 16l3-5M28 12l3 5M11 31l6-5M25 32l5-5', 'M7 18L8 5L16 11Q20 9 25 11L33 5L33 19C39 40 2 40 7 17M14 22h.3M26 22h.3M18 25l2 2l2-2M20 27q-2 3-5 1M20 27q2 3 5 1M3 24l8 2M3 30l8-2M37 24l-8 2M37 30l-8-2')]
+};
+const icon = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+const pad2 = n => String(n).padStart(2, '0');
+const ym = () => `${calMonth.getFullYear()}-${pad2(calMonth.getMonth() + 1)}`;
+const stickers = e => (e.stickers || []).map(k => STICK[k]?.[1] || '').join('');
+function planner() {
+  const cal = data.calendar || {}, key = ym(), month = cal[key] || {}, today = new Date().toDateString();
+  const count = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
+  const cells = Array.from({ length: count }, (_, i) => { const d = new Date(calMonth.getFullYear(), calMonth.getMonth(), i + 1), id = `${key}-${pad2(i + 1)}`, e = cal[id] || {};
+    return `<button class="day ${d.toDateString() === today ? 'now' : ''}" data-a="day" data-id="${id}"><b>${i + 1} <small>${d.toLocaleDateString('id-ID', { weekday: 'short' })}</small></b><span>${stickers(e)}</span>${e.film ? `<span class="clip">${icon("M4 9h16v11H4zM4 9l1-5l15 2l-1 3M9 5l2 4M14 6l2 3")} ${esc(e.film)}</span>` : ''}${e.note ? `<span class="clip">${esc(e.note)}</span>` : ''}</button>`; }).join('');
+  return `<section class="plan"><h1>${STICK.cat[1].replace('<svg', '<svg width="44" height="44"')} Rencana Nonton</h1><div class="row top"><button data-a="month" data-id="-1" aria-label="Bulan sebelumnya">${icon("M15 4L7 12L16 20M15 5L8 12")}</button><h2>${calMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2><button data-a="month" data-id="1" aria-label="Bulan berikutnya">${icon("M9 4L17 12L8 20M9 5L16 12")}</button></div><div class="days">${cells}</div><div class="pads"><button class="pad" data-a="memo" data-id="todo"><b>To do :</b>${esc(month.todo)}</button><button class="pad" data-a="memo" data-id="notes"><b>Notes :</b>${esc(month.notes)}</button></div></section>`;
+}
+const calRef = id => ref(db, 'calendar/' + id);
+async function tear(id) {
+  const card = document.querySelector(`[data-a="watched"][data-id="${id}"]`)?.closest('.film');
+  if (!card?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = card.getBoundingClientRect(), edge = '50% 0,46% 12%,53% 25%,47% 38%,54% 50%,46% 63%,53% 76%,47% 88%,50% 100%';
+  const halves = [[`0 0,${edge},0 100%`, -1], [`100% 0,${edge},100% 100%`, 1]].map(([shape, side]) => {
+    const half = card.cloneNode(true);
+    half.style.cssText = `position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;margin:0;z-index:8;pointer-events:none;clip-path:polygon(${shape})`;
+    document.body.append(half);
+    return { half, side };
+  });
+  card.style.visibility = 'hidden';
+  await Promise.all(halves.map(({ half, side }) => half.animate([{ transform: 'none' }, { transform: `translateX(${side * 8}px) rotate(${side * 3}deg)`, offset: .35 }, { transform: `translate(${side * 70}px, 90px) rotate(${side * 18}deg)`, opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' }).finished));
+  halves.forEach(x => x.half.remove());
+  card.style.visibility = '';
+}
+const UIDS = { '1O95jcOQmGd33qUVKg7MRTjyPTp1': 'Lingga', '3uWj2ZlIr8QRABEmNGIFMMvP2Vo2': 'Felly' };
+const prof = uid => data.profiles?.[uid] || {};
+const nick = uid => prof(uid).nick || UIDS[uid];
+const face = uid => `<i class="pp">${prof(uid).photo ? `<img src="${esc(prof(uid).photo)}" alt="">` : esc(nick(uid)[0])}</i>`;
+function paint() {
+  if (!me) return;
+  $('#who').textContent = nick(me.uid); $('#ava').innerHTML = face(me.uid);
+  const n = Object.values(data.chat || {}).filter(x => x.from !== me.uid && x.at > (data.seen?.[me.uid] || 0)).length;
+  $('#unread').textContent = n; $('#unread').hidden = !n; $('.avbtn').className = n ? 'avbtn new' : 'avbtn'; $('.avbtn').dataset.n = n > 9 ? '9+' : n;
+  const show = n && data.chat && data.seen && !location.hash.startsWith('#chat');
+  $('#notice').hidden = !show; $('#notice').textContent = show ? `${n} pesan belum terbaca` : '';
+  document.title = show ? `(${n}) Cinema Journal` : 'Cinema Journal';
+}
+function chatPage(out) {
+  const other = Object.keys(UIDS).find(u => u !== me.uid);
+  if (!$('#msgs')) {
+    out.innerHTML = `<section class="dm"><div class="dmtop"><a href="#home" aria-label="Kembali">${icon('M15 4L7 12L15 20')}</a><span id="peer"></span><button data-a="theme">Tema</button></div><button id="pinned" data-a="jump" hidden></button><div id="msgs"></div><div id="replybar" hidden></div><div id="rec" hidden></div><form id="send"><label class="photo" aria-label="Kirim foto">${icon('M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 1 0 .1 0')}<input type="file" accept="image/*" hidden></label><button type="button" class="film-btn" data-a="shareFilm">Film</button><input name="text" placeholder="Pesan" aria-label="Pesan" maxlength="1000" autocomplete="off"><button type="button" class="mic" data-a="record" aria-label="Rekam pesan suara">${icon('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3')}</button><button class="go" aria-label="Kirim">${icon('M12 19V5M6 11l6-6 6 6')}</button></form></section>`;
+    const form = $('#send');
+    replying = sel = null; form.oninput = () => typing(true);
+    form.onsubmit = e => { e.preventDefault(); const text = form.elements.text.value.trim(); if (text) { form.reset(); typing(false); post({ text }); } };
+    form.querySelector('[type=file]').onchange = async e => { try { const file = e.target.files[0]; if (file) await post({ image: await shrink(file, 800, 150000) }); form.reset(); } catch (x) { fail(x); } };
+    const area = $('#msgs'), stop = () => clearTimeout(holdTimer); let x = 0, y = 0;
+    area.onpointerdown = e => { held = false; const b = e.target.closest('[data-m]'); stop(); if (!b) return; x = e.clientX; y = e.clientY;
+      holdTimer = setTimeout(() => { held = true; sel = b.dataset.m; navigator.vibrate?.(15); render(); }, 420); };
+    area.onpointermove = e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); };
+    area.onpointerup = area.onpointercancel = stop; area.oncontextmenu = e => e.preventDefault();
+    $('#msgs').ondblclick = e => { const b = e.target.closest('[data-m]'); clearTimeout(tapTimer); if (b) actions.like(b.dataset.m).catch(fail); };
+    $('#msgs').onclick = e => { const b = e.target.closest('[data-m]'); if (sel && !held && !e.target.closest('.tools')) { sel = null; render(); return; } if (!b || e.target.closest('a,button') || e.detail > 1 || held) return; };
+  }
+  $('#peer').innerHTML = `${face(other)}<span><b>${esc(nick(other))}</b><small>${data.typing?.[other] ? '<em class="typing">sedang mengetik...</em>' : prof(other).online ? 'Aktif sekarang' : esc(prof(other).bio || 'Offline')}</small></span>`;
+  $('.dm').className = `dm t${Number(data.theme) || 0} s-${chatStyle()}`;
+  const pin = data.chat?.[data.pin];
+  $('#pinned').hidden = !pin; $('#pinned').textContent = pin ? 'Disematkan: ' + snippet(pin) : '';
+  const list = Object.entries(data.chat || {}), box = $('#msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  box.innerHTML = list.map(([id, m], i) => { const mine = m.from === me.uid, prev = list[i - 1]?.[1], next = list[i + 1]?.[1];
+    const gap = !prev || m.at - prev.at > 36e5, tail = !next || next.from !== m.from || next.at - m.at > 36e5;
+    return `${gap ? `<time>${stamp(m.at)}</time>` : ''}<div class="msg ${shown.has(id) ? '' : 'fresh'} ${m.film ? 'card' : ''} ${mine ? 'mine' : ''} ${tail ? 'tail' : ''} ${gap || prev.from !== m.from ? 'head' : ''}">${face(m.from)}<small class="meta-d"><b>${esc(nick(m.from))}</b> ${stamp(m.at)}</small><div class="bubble" data-m="${id}">${m.reply ? `<small class="quote">${esc(nick(m.reply.from))}: ${esc(m.reply.text)}</small>` : ''}${m.film ? filmCard(m.film) : m.audio ? voice(id, m) : m.image ? `<img src="${esc(m.image)}" alt="Foto">` : esc(m.text)}${m.like ? `<button class="liked" data-a="like" data-id="${id}" aria-label="Disukai">${icon('M12 20C2 13 3 5 8 5q3 0 4 3q1-3 4-3c5 0 6 8-4 15z')}</button>` : ''}</div></div>${sel === id ? `<div class="tools ${mine ? 'mine' : ''}"><button data-a="like" data-id="${id}">Suka</button><button data-a="replyTo" data-id="${id}">Balas</button><button data-a="pin" data-id="${id}">${data.pin === id ? 'Lepas sematan' : 'Sematkan'}</button>${mine ? `<button data-a="unsend" data-id="${id}">Batalkan kirim</button>` : ''}</div>` : ''}`; }).join('') || '<time>Belum ada pesan. Sapa duluan.</time>';
+  const last = list.at(-1)?.[1];
+  list.forEach(x => shown.add(x[0]));
+  if (data.typing?.[other]) box.innerHTML += '<div class="dots" aria-label="sedang mengetik"><i></i><i></i><i></i></div>';
+  if (last?.from === me.uid && data.seen?.[other] >= last.at) box.innerHTML += '<small class="read">Dibaca</small>';
+  else if (last?.from === me.uid) box.innerHTML += '<small class="read">Terkirim</small>';
+  if (atEnd || last?.from === me.uid) box.scrollTop = box.scrollHeight;
+  if (last && last.from !== me.uid && !document.hidden && last.at > (data.seen?.[me.uid] || 0)) set(ref(db, 'chat/seen/' + me.uid), serverTimestamp()).catch(fail);
+}
+function settingsPage(out) {
+  if ($('#prof')) return;
+  if (!data.profiles) return;
+  const p = prof(me.uid);
+  out.innerHTML = `<div class="login"><h1>Pengaturan</h1><div class="row">${face(me.uid)}${p.photo ? '<button data-a="noPhoto">Hapus foto</button>' : ''}</div><form id="prof"><label>Foto profil<input type="file" name="photo" accept="image/*"></label><label>Nama panggilan<input name="nick" maxlength="20" value="${esc(nick(me.uid))}" required></label><label>Bio<input name="bio" maxlength="80" value="${esc(p.bio)}"></label><button class="red">Simpan</button></form><h2>Gaya chat</h2><div class="row">${Object.entries(STYLES).map(([k, name]) => `<button class="${chatStyle() === k ? 'red' : ''}" data-a="setStyle" data-id="${k}">${name}</button>`).join('')}</div><div class="row"><button data-a="sound">Suara proyektor: ${soundOn() ? 'Aktif' : 'Mati'}</button><button data-a="testPush">Tes notifikasi</button></div><p id="pushInfo" class="meta"></p></div>`;
+  $('#prof').onsubmit = async e => { e.preventDefault(); try { const v = Object.fromEntries(new FormData(e.target)), change = { nick: v.nick.trim(), bio: v.bio.trim() };
+    if (v.photo.size) change.photo = await shrink(v.photo, 320, 60000);
+    await update(ref(db, 'profiles/' + me.uid), change); toast('Tersimpan'); $('#out').innerHTML = ''; render(); } catch (x) { fail(x); } };
+}
+addEventListener('click', e => { if (!e.target.closest('.me') || e.target.closest('#menu a')) $('#menu').hidden = true; });
+let replying = null, sel = null, typingTimer, tapTimer;
+const snippet = m => m.text || (m.film ? 'Kartu film' : m.audio ? 'Pesan suara' : 'Foto');
+const filmCard = id => { const m = [...data.movies, ...data.wishlist].find(x => x.id === id); return m ? `<a class="fc" href="${data.movies.includes(m) ? '#movie/' + esc(id) : '#wishlist'}">${img(m)}<b>${esc(m.title)}</b><small>${esc(m.year)}</small></a>` : 'Film sudah dihapus'; };
+function typing(on) {
+  clearTimeout(typingTimer);
+  const path = ref(db, 'chat/typing/' + me.uid);
+  set(path, on || null).catch(() => {}); onDisconnect(path).remove();
+  if (on) typingTimer = setTimeout(() => typing(false), 3000);
+}
+async function post(m) {
+  if (replying) m.reply = replying;
+  replying = null; $('#replybar').hidden = true;
+  await set(push(ref(db, 'chat/messages')), { ...m, from: me.uid, at: serverTimestamp() }).then(() => push_('chat'), fail);
+}
+const soundOn = () => { try { return localStorage.getItem('sound') !== 'off'; } catch { return true; } };
+function projector() {
+  if (!soundOn() || !window.AudioContext) return;
+  const audio = new AudioContext(), buffer = audio.createBuffer(1, audio.sampleRate * 1.6, audio.sampleRate), wave = buffer.getChannelData(0);
+  for (let i = 0; i < wave.length; i++) { const t = i / audio.sampleRate, tick = (t * 18) % 1; wave[i] = ((Math.random() - .5) * (tick < .12 ? .5 : .04) + Math.sin(t * 691) * .015) * Math.min(1, (1.6 - t) * 2); }
+  const source = audio.createBufferSource(); source.buffer = buffer; source.connect(audio.destination); source.onended = () => audio.close(); source.start();
+}
+addEventListener('pointerdown', projector, { once: true });
+const ticket = () => icon('M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 7v2M15 11v2M15 15v2');
+const balance = uid => Object.keys(data.earned?.[uid] || {}).length - Object.values(data.claims || {}).filter(c => c.by === uid).reduce((n, c) => n + c.cost, 0) + Object.values(data.adjust || {}).filter(a => a.uid === uid).reduce((n, a) => n + a.amount, 0);
+const PERIOD = { day: 'hari', week: 'minggu', month: 'bulan' };
+function used(k) {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const period = data.items[k].period;
+  if (period === 'week') start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+  if (period === 'month') start.setDate(1);
+  return Object.values(data.claims || {}).filter(c => c.item === k && c.by === me.uid && time(c.at) >= start.getTime()).length;
+}
+const soldOut = k => data.items[k].limit > 0 && used(k) >= data.items[k].limit;
+let taps = [];
+addEventListener('click', e => {
+  if (!me || !admin() || !e.target.closest('.logo') || $('#adminBtn')) return;
+  taps = [...taps.filter(t => Date.now() - t < 3000), Date.now()];
+  if (taps.length < 5) return;
+  toast('Mode admin terbuka');
+  const b = document.createElement('button'); b.id = 'adminBtn'; b.className = 'red'; b.dataset.a = 'adminPanel'; b.textContent = 'Admin';
+  document.body.append(b);
+});
+function earn() {
+  if (!me || !data.earned || !data.movies) return;
+  for (const m of data.movies) {
+    if (data.earned[me.uid]?.[m.id] || !Object.keys(UIDS).every(u => data.done?.[m.id]?.[u])) continue;
+    set(ref(db, `reward/earned/${me.uid}/${m.id}`), true).then(() => toast('Kamu dapat 1 tiket')).catch(console.warn);
+  }
+}
+function rewardPage(out) {
+  if (!data.items || !data.claims || !data.earned) return out.innerHTML = '<div class="skel hero"></div>';
+  const items = Object.entries(data.items).sort((a, b) => a[1].cost - b[1].cost);
+  const history = Object.values(data.claims).sort((a, b) => b.at - a.at).slice(0, 20);
+  out.innerHTML = `<h1>Reward</h1><div class="stats">${Object.keys(UIDS).map(u => `<div class="score"><b>${balance(u)} ${ticket()}</b><span>Tiket ${esc(nick(u))}</span></div>`).join('')}</div><p class="meta">Kalian berdua mendapat 1 tiket masing-masing setelah berdua menekan Sudah nonton di halaman film.</p>${admin() ? '<div class="row"><button class="red" data-a="newReward">Tambah reward</button></div>' : ''}<div class="grid">${items.map(([k, x]) => `<div class="prize"><img src="${esc(x.image)}" alt=""><h3>${esc(x.name)}</h3><b class="gold">${x.cost} tiket</b>${x.limit ? `<br><small class="meta">Sisa ${Math.max(0, x.limit - used(k))} dari ${x.limit} per ${PERIOD[x.period]}</small>` : ''}<div class="row"><button class="red" data-a="redeem" data-id="${k}" ${balance(me.uid) < x.cost || soldOut(k) ? 'disabled' : ''}>${soldOut(k) ? 'Habis' : 'Tukar'}</button>${admin() ? `<button data-a="newReward" data-id="${k}">Atur</button>` : ''}${admin() ? `<button class="ghost" data-a="delReward" data-id="${k}">Hapus</button>` : ''}</div></div>`).join('') || empty('Belum ada reward.')}</div><h2>Riwayat penukaran</h2>${history.map(c => `<p><b>${esc(nick(c.by))}</b> menukar ${esc(c.name)} (${c.cost} tiket)<br><small class="meta">${date(c.at)}</small></p>`).join('') || empty('Belum ada penukaran.')}`;
+}
+async function shrinkPng(file) {
+  const bmp = await createImageBitmap(file), c = document.createElement('canvas');
+  for (let w = Math.min(500, bmp.width); w >= 100; w = Math.round(w * .8)) {
+    c.width = w; c.height = Math.round(bmp.height * w / bmp.width);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/png'); if (url.length <= 250000) return url;
+  }
+  throw new Error('Gambar terlalu besar');
+}
+let known = null, bannerTimer;
+function incoming() {
+  const list = Object.entries(data.chat), before = known;
+  known = new Set(list.map(x => x[0]));
+  const [id, m] = list.at(-1) || [];
+  if (before && id && !before.has(id) && m.from !== me.uid && !location.hash.startsWith('#chat')) banner(m);
+}
+function banner(m) {
+  $('#push')?.remove(); clearTimeout(bannerTimer);
+  const b = document.createElement('a'); b.id = 'push'; b.href = '#chat'; b.setAttribute('role', 'alert');
+  b.innerHTML = `${face(m.from)}<span><b>${esc(nick(m.from))}</b><em>${esc(snippet(m))}</em></span><small>sekarang</small>`;
+  const hide = () => { b.classList.add('out'); setTimeout(() => b.remove(), 300); };
+  let y = 0; b.onpointerdown = e => { y = e.clientY; }; b.onpointerup = e => { if (e.clientY - y < -20) hide(); }; b.onclick = hide; b.ondragstart = () => false;
+  document.body.append(b); bannerTimer = setTimeout(hide, 5000); navigator.vibrate?.(60);
+}
+function doneBox(id) {
+  const other = Object.keys(UIDS).find(u => u !== me.uid), mine = data.done?.[id]?.[me.uid], theirs = data.done?.[id]?.[other];
+  const status = mine && theirs ? 'Kalian sudah nonton. Tiket cair.' : mine ? `Menunggu ${nick(other)} menekan Sudah nonton.` : theirs ? `${nick(other)} sudah nonton, giliranmu.` : 'Tekan setelah selesai menonton.';
+  return `<div class="row">${mine ? '' : `<button class="red" data-a="seenIt" data-id="${esc(id)}">Sudah nonton</button>`}<span class="meta">${esc(status)}</span></div>`;
+}
+const STYLES = { iphone: 'iPhone', biasa: 'Biasa', discord: 'Discord', karcis: 'Karcis', jemuran: 'Jemuran' };
+const chatStyle = () => STYLES[prof(me.uid).style] ? prof(me.uid).style : 'iphone';
+let holdTimer, held = false;
+const stamp = x => { const d = new Date(time(x)), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  return `${days === 0 ? 'Hari Ini' : days === 1 ? 'Kemarin' : d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })} ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`; };
+const shown = new Set(), player = new Audio();
+let playing = null, recorder = null;
+const clock = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+const voice = (id, m) => `<span class="vn ${playing === id && !player.paused ? 'on' : ''}" data-vn="${id}"><button data-a="play" data-id="${id}" aria-label="Putar pesan suara"></button><span class="wave">${Array.from({ length: 24 }, (_, i) => `<i style="--h:${6 + (id.charCodeAt(id.length - 1 - i % 8) * (i + 3)) % 18}px;--i:${i}"></i>`).join('')}</span><small>${clock(m.duration || 0)}</small></span>`;
+player.onplay = player.onpause = player.onended = () => render();
+player.ontimeupdate = () => { const m = data.chat?.[playing]; if (m) document.querySelectorAll(`[data-vn="${playing}"] i`).forEach((bar, i) => bar.classList.toggle('done', i / 24 < player.currentTime / (m.duration || 1))); };
+async function record() {
+  if (recorder) return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('Browser ini belum bisa merekam suara');
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Izinkan akses mikrofon dulu'); });
+  const type = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm';
+  const chunks = [], start = Date.now();
+  const rec = recorder = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 24000 });
+  const bar = $('#rec'), form = $('#send');
+  bar.innerHTML = `<button data-a="stopRecord">Batal</button><span class="live"></span><b>0:00</b><button class="send" data-a="stopRecord" data-id="send">Kirim VN</button>`;
+  bar.hidden = false; form.hidden = true;
+  const timer = setInterval(() => { const n = (Date.now() - start) / 1000; bar.querySelector('b').textContent = clock(n); if (!bar.isConnected) { rec.keep = false; rec.stop(); } else if (n >= 60) { rec.keep = true; rec.stop(); } }, 250);
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); recorder = null; bar.hidden = true; form.hidden = false;
+    if (!rec.keep) return;
+    const reader = new FileReader(), duration = Math.max(1, Math.round((Date.now() - start) / 1000));
+    reader.onload = () => post({ audio: reader.result, duration });
+    reader.readAsDataURL(new Blob(chunks, { type })); };
+  rec.start();
+}
+dlg.addEventListener('close', () => { if (!dlg.open) dlg.className = ''; });
+const chatOnly = ['chat'], rewardOnly = ['reward'];
+const NEEDS = { chat: chatOnly, seen: chatOnly, pin: chatOnly, theme: chatOnly, typing: chatOnly, profiles: ['chat', 'settings', 'reward'], items: rewardOnly, claims: rewardOnly, earned: rewardOnly, adjust: rewardOnly, done: ['movie'] };
+let frame = 0;
+const later = () => { frame ||= requestAnimationFrame(() => { frame = 0; render(); }); };
+function registerApp() {
+  const token = window.AndroidApp?.getToken();
+  if (me && token) set(ref(db, `profiles/${me.uid}/fcm`), token).catch(console.warn);
+}
+const push_ = kind => api({ action: 'notify', kind }).catch(console.warn);
+const actions = {
+  async testPush() {
+    const info = $('#pushInfo'), other = Object.keys(UIDS).find(u => u !== me.uid);
+    info.textContent = 'Mengecek... tutup aplikasi di HP pasangan dulu.';
+    registerApp();
+    const mine = window.AndroidApp ? (window.AndroidApp.getToken() ? 'HP ini terdaftar.' : 'HP ini gagal terdaftar ke Firebase.') : 'Dibuka lewat browser (HP ini tidak menerima notifikasi).';
+    try { const r = await api({ action: 'notify', kind: 'chat' }); info.textContent = `${mine} ${r.status || 'Worker masih versi lama, deploy worker.js.'}`; }
+    catch (e) { info.textContent = `${mine} Worker menolak: ${e.message}`; }
+  },
+  record,
+  stopRecord(mode) { if (!recorder) return; recorder.keep = mode === 'send'; recorder.stop(); },
+  async play(id) { if (playing === id && !player.paused) return player.pause(); if (playing !== id) { playing = id; player.src = data.chat[id].audio; } await player.play(); },
+  async setStyle(k) { await update(ref(db, 'profiles/' + me.uid), { style: k }); $('#out').innerHTML = ''; render(); },
+  async seenIt(id) { if (confirm('Kamu sudah selesai menonton film ini?')) await set(ref(db, `reward/done/${id}/${me.uid}`), true); push_('nonton'); },
+  newReward(id) { const x = data.items[id] || {};
+    modal(id ? 'Atur reward' : 'Tambah reward', field('name', 'Nama reward', x.name, 'maxlength="60" required') + field('cost', 'Harga (tiket)', x.cost, 'type="number" min="1" max="999" required') + field('limit', 'Maksimal ditukar (0 = bebas)', x.limit || 0, 'type="number" min="0" max="99" required') + `<label>Per<select name="period">${opts(Object.entries(PERIOD), x.period || 'month')}</select></label><label>Foto PNG transparan<input type="file" name="image" accept="image/png" ${id ? '' : 'required'}></label>`,
+    async v => set(id ? ref(db, 'reward/items/' + id) : push(ref(db, 'reward/items')), { name: v.name, cost: Number(v.cost), limit: Number(v.limit), period: v.period, image: v.image.size ? await shrinkPng(v.image) : x.image })); },
+  adminPanel() { if (!admin()) return;
+    modal('Panel admin', `<label>Untuk<select name="uid">${opts(Object.keys(UIDS).map(u => [u, `${nick(u)} (${balance(u)} tiket)`]))}</select></label><label>Aksi<select name="sign">${opts([['1', 'Beri tiket'], ['-1', 'Kurangi tiket']])}</select></label>` + field('amount', 'Jumlah', 1, 'type="number" min="1" max="999" required') + field('note', 'Alasan (opsional)', '', 'maxlength="100"'),
+    v => { const amount = Number(v.sign) * Number(v.amount);
+      if (balance(v.uid) + amount < 0) throw new Error('Tiket tidak cukup untuk dikurangi');
+      return set(push(ref(db, 'reward/adjust')), { uid: v.uid, amount, note: v.note, at: serverTimestamp() }); }); },
+  async delReward(k) { if (confirm('Hapus reward ini?')) await remove(ref(db, 'reward/items/' + k)); },
+  async redeem(k) { const x = data.items[k];
+    if (balance(me.uid) < x.cost) throw new Error('Tiket belum cukup');
+    if (soldOut(k)) throw new Error('Batas penukaran sudah habis');
+    if (!confirm(`Tukar ${x.cost} tiket untuk ${x.name}?`)) return;
+    const claim = push(ref(db, 'reward/claims'));
+    await set(claim, { by: me.uid, item: k, name: x.name, cost: x.cost, at: serverTimestamp() });
+    try { await api({ action: 'redeem', id: claim.key }); toast('Berhasil ditukar'); } catch (e) { toast('Ditukar, tapi Discord gagal: ' + e.message); } },
+  async theme() { await set(ref(db, 'chat/theme'), ((Number(data.theme) || 0) + 1) % 5); },
+  async pin(id) { sel = null; await set(ref(db, 'chat/pin'), data.pin === id ? null : id); render(); },
+  jump() { dlg.ownerDocument.querySelector(`[data-m="${data.pin}"]`)?.scrollIntoView({ block: 'center' }); },
+  replyTo(id) { const m = data.chat[id]; replying = { from: m.from, text: snippet(m).slice(0, 100) }; sel = null; render(); $('#replybar').hidden = false; $('#replybar').innerHTML = `<span>Membalas ${esc(nick(m.from))}: ${esc(replying.text)}</span><button data-a="cancelReply">Batal</button>`; },
+  cancelReply() { replying = null; $('#replybar').hidden = true; },
+  shareFilm() { const all = [...data.movies, ...data.wishlist.filter(w => !data.movies.some(m => m.id === w.id))];
+    dlg.className = `films s-${chatStyle()}`;
+    dlg.innerHTML = `<h2>Kirim film</h2><div class="list">${all.map((m, i) => `<button style="--i:${Math.min(i, 12)}" data-a="sendFilm" data-id="${esc(m.id)}">${img(m)}<span><b>${esc(m.title)}</b><small>${esc(m.year)}</small></span></button>`).join('') || 'Belum ada film.'}</div><div class="row"><button data-a="close">Tutup</button></div>`;
+    dlg.showModal(); },
+  async sendFilm(id) { dlg.close(); await post({ film: id }); },
+  sound() { try { localStorage.setItem('sound', soundOn() ? 'off' : 'on'); } catch {} $('#out').innerHTML = ''; render(); projector(); },
+  month(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(n), 1); render(); },
+  day(id) { const e = data.calendar?.[id] || {}, titles = [...new Set([...data.wishlist, ...data.movies].map(m => m.title).concat(e.film || []))].filter(Boolean).sort();
+    modal(new Date(id + 'T00:00').toLocaleDateString('id-ID', { dateStyle: 'full' }), `<label>Film yang mau ditonton<select name="film">${opts([['', 'Belum dipilih'], ...titles.map(t => [t, t])], e.film)}</select></label><label>Catatan<textarea name="note" maxlength="500">${esc(e.note)}</textarea></label><div class="pick">${Object.entries(STICK).map(([k, [name, art]]) => `<label title="${name}"><input type="checkbox" name="s_${k}" aria-label="${name}" ${e.stickers?.includes(k) ? 'checked' : ''}>${art}</label>`).join('')}</div>`,
+      v => { const chosen = Object.keys(STICK).filter(k => v['s_' + k]).slice(0, 3);
+        return set(calRef(id), v.film || v.note || chosen.length ? { film: v.film, note: v.note, stickers: chosen } : null); }); },
+  memo(field) { const key = ym(); modal(field === 'todo' ? 'To do' : 'Notes', `<textarea name="text" maxlength="1000" aria-label="Isi">${esc(data.calendar?.[key]?.[field])}</textarea>`, v => update(calRef(key), { [field]: v.text })); },
+  wrapped() { slides = wrappedSlides(new Date().getFullYear()); slide = 0; showSlide(); },
+  next() { slide++; showSlide(); },
+  wheel() { const list = data.wishlist.slice(0, 20); if (!list.length) return toast('Wishlist masih kosong');
+    const s = 360 / list.length, colors = ['#E50920', '#252C40', '#7a1fa2', '#0f6b66'];
+    const bg = list.map((w, i) => `${colors[i % (list.length % 4 === 1 ? 3 : 4)]} ${i * s}deg ${(i + 1) * s}deg`).join(',');
+    spinRot = 0;
+    dlg.innerHTML = `<h2 style="margin:0">Roda Putar</h2><div class="pin">▼</div><div class="wheel" style="background:conic-gradient(${bg})">${list.map((w, i) => `<span style="transform:rotate(${(i + .5) * s}deg)">${i + 1}</span>`).join('')}</div><div id="res" class="row">${list.map((w, i) => `<small>${i + 1}. ${esc(w.title)}</small>`).join('')}</div><div class="row"><button class="red" data-a="spin">Putar</button><button data-a="close">Tutup</button></div>`;
+    dlg.showModal(); },
+  spin() { const list = data.wishlist.slice(0, 20), i = Math.floor(Math.random() * list.length), wheel = dlg.querySelector('.wheel'), button = dlg.querySelector('[data-a=spin]'), res = $('#res');
+    spinRot += 1800 + ((360 - (i + .5) * 360 / list.length - spinRot % 360) + 360) % 360;
+    button.disabled = true; wheel.style.transform = `rotate(${spinRot}deg)`;
+    setTimeout(() => { button.disabled = false; res.innerHTML = `<h2 style="margin:0">🎬 ${i + 1}. ${esc(list[i].title)}</h2>`; }, 4100); },
+  find() { panel('Add Movie', '<form><input name="q" type="search" placeholder="Ketik judul film / drama" aria-label="Judul" required><button class="red">Cari</button></form><button class="ghost" data-a="movie">Isi manual</button>', async v => {
+    $('#res').textContent = 'Mencari...';
+    const list = await api({ action: 'search', ...v });
+    $('#res').innerHTML = list.map(m => `<div class="row"><button data-a="pick" data-id="${esc(m.key)}">${esc(m.title)} (${esc(m.year)}) ${star(m)}</button></div>`).join('') || 'Tidak ditemukan.'; }); },
+  pick: key => preview(key),
+  surprise() { panel('Surprise Me', '<form>' + select('country', 'Asal', [['KR', 'Drama Korea'], ['JP', 'Drama Jepang'], ['CN', 'Drama China'], ['', 'Semua negara']]) + select('type', 'Jenis', [['tv', 'Serial drama'], ['movie', 'Film']]) + select('genre', 'Genre', [['romance', 'Romance'], ['18', 'Drama'], ['35', 'Komedi'], ['9648', 'Misteri'], ['', 'Semua genre']]) + select('mood', 'Suasana', [['', 'Biasa / bebas'], ['sedih', '😭 Sedih bikin nangis'], ['bahagia', '😊 Ringan & bahagia'], ['manis', '🥰 Manis, cinta pertama'], ['lucu', '😂 Lucu'], ['healing', '🌿 Healing'], ['tegang', '😰 Tegang'], ['balas', '🔥 Balas dendam'], ['sekolah', '🎒 Anak sekolah'], ['kantor', '💼 Cinta di kantor'], ['waktu', '⏳ Lintas waktu'], ['fantasi', '✨ Fantasi'], ['sejarah', '🏯 Kerajaan / sejarah'], ['medis', '🏥 Rumah sakit']]) + select('length', 'Durasi (per episode untuk serial)', [['', 'Bebas'], ['0-45', 'Sampai 45 menit'], ['45-75', '45–75 menit'], ['75-120', '75–120 menit'], ['120-300', 'Lebih dari 2 jam']]) + '<button class="red">Pilihkan acak</button></form>', roll); },
+  again: roll,
+  async addMovie() { if (exists(picked)) throw new Error('Film sudah ada di katalog');
+    const { key, ...m } = picked;
+    await setDoc(doc(collection(db, 'movies')), { ...m, tmdbId: key, status: $('#st').value, createdBy: me.uid, createdAt: serverTimestamp() });
+    dlg.close(); toast('Masuk ke Movies'); },
+  async addWishPick() { if (exists(picked) || data.wishlist.some(w => w.title === picked.title && w.year === picked.year)) throw new Error('Film sudah ada');
+    await addWish(doc(collection(db, 'wishlist')).id, picked); dlg.close(); toast('Masuk wishlist'); },
+  async logout() { await remove(ref(db, `profiles/${me.uid}/fcm`)).catch(() => {}); await set(ref(db, `profiles/${me.uid}/online`), false).catch(() => {}); await signOut(auth); },
+  menu() { $('#menu').hidden = !$('#menu').hidden; },
+  async like(id) { const path = ref(db, `chat/messages/${id}/like/${me.uid}`); if (data.chat[id].like?.[me.uid]) await remove(path); else await set(path, true); },
+  async unsend(id) { if (confirm('Batalkan kirim pesan ini?')) await remove(ref(db, 'chat/messages/' + id)); },
+  async noPhoto() { await remove(ref(db, `profiles/${me.uid}/photo`)); toast('Foto dihapus'); },
+  close: () => dlg.close(),
+  movie(id) { const m = data.movies.find(x => x.id === id) || {};
+    modal(id ? 'Edit Movie' : 'Add Movie', basic(m) + upload('backdrop', 'Backdrop (opsional)', m.backdrop) + field('duration', 'Durasi (menit)', m.duration, 'type="number" min="1"') + field('episodes', 'Jumlah episode (khusus serial)', m.episodes, 'type="number" min="1"') + `<label>Deskripsi<textarea name="description">${esc(m.description)}</textarea></label><label>Status<select name="status">${opts([['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], m.status)}</select></label>`,
+      v => id ? updateDoc(doc(db, 'movies', id), v) : setDoc(doc(collection(db, 'movies')), { ...v, createdBy: me.uid, createdAt: serverTimestamp() }), m); },
+  review(id) { const rid = `${id}_${me.uid}`, r = data.reviews.find(x => x.id === rid);
+    modal('Write a Review', `<output class="big">${r?.rating || 8}/10</output><input type="range" name="rating" min="1" max="10" value="${r?.rating || 8}" aria-label="Rating" oninput="this.previousElementSibling.value=this.value+'/10'"><label>Catatan pribadi<textarea name="note" maxlength="900" required>${esc(r?.note)}</textarea></label><label>Alasan rating<textarea name="reason" maxlength="900" required>${esc(r?.reason)}</textarea></label>`,
+      v => { const d = { rating: Number(v.rating), note: v.note, reason: v.reason, updatedAt: serverTimestamp() };
+        if (r) return updateDoc(doc(db, 'reviews', rid), d);
+        return setDoc(doc(db, 'reviews', rid), { ...d, movieId: id, userId: me.uid, username: me.name, createdAt: serverTimestamp() }).then(() => { notify(rid); }); }); },
+  wish() { modal('Add to Wishlist', basic({}), v => {
+    const same = x => x.title.trim().toLowerCase() === v.title.trim().toLowerCase() && String(x.year) === v.year;
+    if (data.wishlist.some(same) || data.movies.some(same)) throw new Error('Film sudah ada di katalog atau wishlist');
+    return addWish(doc(collection(db, 'wishlist')).id, v); }); },
+  async wishThis(id) { await addWish(id, data.movies.find(m => m.id === id)); toast('Masuk wishlist'); },
+  async watched(id) { const w = data.wishlist.find(x => x.id === id), b = writeBatch(db), mid = w.movieId;
+    await tear(id);
+    if (data.movies.some(m => m.id === mid)) b.update(doc(db, 'movies', mid), { status: 'watched' });
+    else b.set(doc(db, 'movies', mid), { title: w.title, poster: w.poster, year: w.year, genre: w.genre, backdrop: w.backdrop || '', duration: w.duration || '', episodes: w.episodes || '', av: w.av || '', description: w.description || '', tmdbRating: w.tmdbRating || 0, status: 'watched', createdBy: me.uid, createdAt: serverTimestamp() });
+    b.delete(doc(db, 'wishlist', id)); await b.commit(); toast('Dipindahkan ke Movies. Lengkapi durasi lewat Edit.'); },
+  async delWish(id) { if (confirm('Hapus dari wishlist?')) await deleteDoc(doc(db, 'wishlist', id)); },
+  async delReview(id) { if (confirm('Hapus ulasanmu?')) await deleteDoc(doc(db, 'reviews', id)); },
+  async delMovie(id) { if (!confirm('Hapus film beserta semua ulasannya?')) return;
+    const b = writeBatch(db); b.delete(doc(db, 'movies', id)); revs(id).forEach(r => b.delete(doc(db, 'reviews', r.id)));
+    if (data.wishlist.some(w => w.id === id)) b.delete(doc(db, 'wishlist', id));
+    await b.commit(); location.hash = 'movies'; toast('Film dihapus'); }
+};
+document.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (b) try { await actions[b.dataset.a](b.dataset.id); } catch (x) { fail(x); } });
+document.addEventListener('input', e => { const k = e.target.dataset.f; if (k) { f[k] = e.target.value; render(); } });
+addEventListener('hashchange', () => { if (me) { f.q = f.user = ''; dlg.close(); shell(); scrollTo(0, 0); } });
+
+function login() {
+  app.innerHTML = '<div class="login"><h1>Cinema Journal</h1><p class="meta">Masuk untuk membuka catatan film.</p><form id="in"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="red">Masuk</button></form></div>';
+  $('#in').onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); signInWithEmailAndPassword(auth, v.email, v.password).catch(fail); };
+}
+onAuthStateChanged(auth, async user => {
+  unsubs.forEach(u => u()); unsubs = []; data = {}; me = null; dlg.close(); $('#nav').hidden = true; $('#notice').hidden = true; $('#adminBtn')?.remove(); $('#push')?.remove(); known = null;
+  if (!user) return login();
+  try {
+    const p = { '1O95jcOQmGd33qUVKg7MRTjyPTp1': { name: 'Lingga', role: 'admin' }, '3uWj2ZlIr8QRABEmNGIFMMvP2Vo2': { name: 'Felly', role: 'member' } }[user.uid];
+    if (!p) throw new Error('Akun ini tidak diizinkan');
+    me = { uid: user.uid, ...p };
+  } catch (e) { fail(e); return signOut(auth); }
+  $('#nav').hidden = false; paint();
+  unsubs = ['movies', 'reviews', 'wishlist'].map(k => onSnapshot(collection(db, k), s => {
+    const first = !['movies', 'reviews', 'wishlist'].every(x => data[x]);
+    data[k] = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    first && ['movies', 'reviews', 'wishlist'].every(x => data[x]) ? shell() : render();
+  }, fail));
+  unsubs.push(...['calendar'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; if (location.hash === '#calendar') render(); }, fail)));
+  const listen = (key, source) => onValue(source, x => { data[key] = x.val() || {}; if (key === 'chat') incoming(); paint(); if (key === 'earned' || key === 'done') earn(); if (NEEDS[key]?.includes(location.hash.slice(1).split('/')[0])) later(); }, fail);
+  unsubs.push(listen('profiles', ref(db, 'profiles')), listen('chat', query(ref(db, 'chat/messages'), limitToLast(50))), listen('seen', ref(db, 'chat/seen')), ...['pin', 'theme', 'typing'].map(k => listen(k, ref(db, 'chat/' + k))), ...['items', 'claims', 'earned', 'adjust', 'done'].map(k => listen(k, ref(db, 'reward/' + k))),
+    onValue(ref(db, '.info/connected'), x => { if (x.val() !== true) return; const online = ref(db, `profiles/${user.uid}/online`); onDisconnect(online).set(false); set(online, true).catch(() => {}); }));
+  shell();
+  setTimeout(registerApp, 2000); setTimeout(registerApp, 10000);
+});
+</script></body></html>
