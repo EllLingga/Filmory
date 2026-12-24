@@ -58,12 +58,25 @@ nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74re
 .skel.ph{border:0}.skel.line{height:14px;margin-top:8px;border-radius:4px}.skel.short{width:60%}
 .skel{animation:shine 1.3s linear infinite;background:linear-gradient(100deg,#151A29 40%,#2b3350 50%,#151A29 60%) 0 0/250% 100%}@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
 .av{display:inline-block;font-size:.75rem;color:#ffd35a}@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+.art .dot{position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 2px #000a}.art .dot.watched{background:#2fd06b}
+.me{position:relative}.avbtn{padding:0;width:44px;border:0;background:none}.avbtn.new{position:relative}.avbtn.new::after{content:"";position:absolute;top:4px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff3040}
+#ava{background:none}.pp{width:34px;height:34px;flex:none;border-radius:50%;background:#3a3f55;display:grid;place-items:center;overflow:hidden;font-style:normal;font-weight:600}.pp img{width:100%;height:100%;object-fit:cover}.ghosted{visibility:hidden}
+#menu{position:absolute;right:0;top:50px;min-width:180px;display:grid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;z-index:3}#menu a,#menu button{padding:10px 12px;text-align:left;justify-content:flex-start;border:0;background:none}
+#unread{background:#ff3040;border-radius:9px;padding:0 6px;font-size:.75rem}
+.dm{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#000}.dmtop,#send,#peer{display:flex;align-items:center;gap:10px}
+.dmtop{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid #222}#peer small{display:block;color:#999;font-size:.75rem}
+#msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:2px}#msgs time,.read{align-self:center;color:#888;font-size:.72rem;margin:12px 0 6px}.read{align-self:flex-end;margin:2px 4px}
+.msg{display:flex;align-items:flex-end;gap:6px}.msg.tail{margin-bottom:8px}.msg .pp{width:26px;height:26px;font-size:.75rem}.msg.mine{justify-content:flex-end}
+.bubble{order:1;position:relative;max-width:72%;padding:8px 13px;border-radius:20px;background:#262626;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none}.mine .bubble{background:linear-gradient(#a033ff,#3c6cff) fixed}.bubble img{border-radius:12px;max-height:260px;margin:2px 0}
+.liked{position:absolute;bottom:-12px;left:8px;min-height:0;padding:1px 6px;background:#262626;border:2px solid #000;border-radius:12px;color:#ff3040}.msg:has(.liked){margin-bottom:16px}
+.undo{min-height:0;padding:2px;border:0;background:none;color:#555;font-size:.7rem}
+#send{margin:8px 10px calc(8px + env(safe-area-inset-bottom));padding:4px 6px 4px 12px;border:1px solid #333;border-radius:26px;grid-template-columns:none}#send input[name=text]{flex:1;border:0;background:none;padding:6px}#send button{border:0;background:none;color:#4f8cff;font-weight:600;padding:6px 10px}.photo{display:block;color:#fff;cursor:pointer}
 </style></head>
-<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><i id="ava"></i><span id="who"></span><button class="ghost" data-a="logout">Logout</button></div></header>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><span id="who"></span><button class="avbtn" data-a="menu" aria-label="Menu profil" aria-haspopup="true"><i id="ava"></i></button><div id="menu" hidden><a href="#chat">Pesan <b id="unread" hidden></b></a><a href="#settings">Pengaturan</a><button data-a="logout">Keluar</button></div></div></header>
 <main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, get, set, update, remove, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, onDisconnect, query, limitToLast, ref, get, set, update, remove, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 // Penyesuaian kecil agar kode memakai Realtime Database
 const getFirestore = app => getDatabase(app);
 let root;
@@ -113,7 +126,7 @@ const img = m => m.poster ? `<img src="${esc(m.poster)}" alt="Poster ${esc(m.tit
 const length = m => [m.episodes && `${m.episodes} eps`, m.duration && `${m.duration} mnt`].filter(Boolean).join(' · ');
 const AV = { headset: 'Wajib headset', layar: 'Wajib layar gede', dua: 'Headset + layar gede' };
 const avTag = m => AV[m.av] ? `<span class="av">${icon(m.av === 'layar' ? 'M3 5h18v12H3zM9 21h6M12 17v4' : 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z')} ${AV[m.av]}</span>` : '';
-const card = m => `<a class="film" href="#movie/${m.id}">${img(m)}<h3>${esc(m.title)}</h3><div class="meta small">${[esc(m.year), esc(length(m))].filter(Boolean).join(' · ')}</div><div class="small">${m.tmdbRating ? `<b class="gold">★ ${esc(m.tmdbRating)}</b> · ` : ''}L ${rate(m.id, 'Lingga') ?? '-'} · F ${rate(m.id, 'Felly') ?? '-'}</div>${avTag(m)}</a>`;
+const card = m => `<a class="film" href="#movie/${m.id}"><div class="art">${img(m)}<i class="dot ${m.status === 'watched' ? 'watched' : ''}" title="${m.status === 'watched' ? 'Watched' : 'Upcoming'}"></i></div><h3>${esc(m.title)}</h3><div class="meta small">${[esc(m.year), esc(length(m))].filter(Boolean).join(' · ')}</div><div class="small">${m.tmdbRating ? `<b class="gold">★ ${esc(m.tmdbRating)}</b> · ` : ''}L ${rate(m.id, 'Lingga') ?? '-'} · F ${rate(m.id, 'Felly') ?? '-'}</div>${avTag(m)}</a>`;
 const empty = t => `<div class="empty">${t}</div>`;
 const opts = (list, v) => list.map(([val, t]) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
 const genres = () => [...new Set((data.movies || []).flatMap(m => m.genre.split(',').map(g => g.trim())))].filter(Boolean).sort();
@@ -150,9 +163,13 @@ function render() {
   } else if (page === 'reviews') {
     out.innerHTML = newest('reviews').filter(r => !f.user || r.username === f.user).map(review).join('') || empty('Belum ada ulasan. Buka sebuah film lalu tulis ulasan pertama.');
   } else if (page === 'wishlist') {
-    out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film">${img(w)}<h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}<br>Menunggu ${Math.max(0, Math.floor((Date.now() - time(w.createdAt)) / 864e5))} hari</div>${avTag(w)}<div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
+    out.innerHTML = `<div class="grid">${newest('wishlist').filter(w => match(w) && (!f.user || w.addedByName === f.user)).map(w => `<div class="film"><div class="art">${img(w)}<i class="dot" title="Upcoming"></i></div><h3>${esc(w.title)}</h3><div class="meta">${esc(w.year)}, ${esc(w.genre)}<br>Oleh ${esc(w.addedByName)}, ${date(w.createdAt)}<br>Menunggu ${Math.max(0, Math.floor((Date.now() - time(w.createdAt)) / 864e5))} hari</div>${avTag(w)}<div class="row">${admin() ? `<button class="red" data-a="watched" data-id="${w.id}">Mark as Watched</button>` : ''}${admin() || w.addedBy === me.uid ? `<button data-a="delWish" data-id="${w.id}">Remove</button>` : ''}</div></div>`).join('') || empty('Wishlist masih kosong. Tambahkan film yang ingin ditonton.')}</div>`;
   } else if (page === 'calendar') {
     out.innerHTML = planner();
+  } else if (page === 'chat') {
+    chatPage(out);
+  } else if (page === 'settings') {
+    settingsPage(out);
   } else if (page === 'movie') {
     const m = movies.find(x => x.id === id); if (!m) return out.innerHTML = empty('Film tidak ditemukan.');
     out.innerHTML = `<div class="detail">${img(m)}<div><h1>${esc(m.title)}</h1><p class="meta">${esc(m.year)}, ${esc(m.genre)}, ${esc(length(m))}</p><p>${star(m)} ${avTag(m)}</p><div class="row">${scores(m.id)}</div><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${m.title} ${m.year} trailer`)}">Tonton Trailer</a><p>${esc(m.description)}</p><div class="row"><button class="red" data-a="review" data-id="${m.id}">Write a Review</button>${m.status !== 'watched' && !data.wishlist.some(w => w.id === m.id) ? `<button data-a="wishThis" data-id="${m.id}">Add to Wishlist</button>` : ''}${admin() ? `<button data-a="movie" data-id="${m.id}">Edit Movie</button><button class="ghost" data-a="delMovie" data-id="${m.id}">Delete Movie</button>` : ''}</div><h2>Ulasan</h2>${revs(m.id).map(review).join('') || empty('Belum ada ulasan untuk film ini.')}</div></div>`;
@@ -283,6 +300,45 @@ async function tear(id) {
   halves.forEach(x => x.half.remove());
   card.style.visibility = '';
 }
+const UIDS = { '1O95jcOQmGd33qUVKg7MRTjyPTp1': 'Lingga', '3uWj2ZlIr8QRABEmNGIFMMvP2Vo2': 'Felly' };
+const prof = uid => data.profiles?.[uid] || {};
+const nick = uid => prof(uid).nick || UIDS[uid];
+const face = uid => `<i class="pp">${prof(uid).photo ? `<img src="${esc(prof(uid).photo)}" alt="">` : esc(nick(uid)[0])}</i>`;
+function paint() {
+  if (!me) return;
+  $('#who').textContent = nick(me.uid); $('#ava').innerHTML = face(me.uid);
+  const n = Object.values(data.chat || {}).filter(x => x.from !== me.uid && x.at > (data.seen?.[me.uid] || 0)).length;
+  $('#unread').textContent = n; $('#unread').hidden = !n; $('.avbtn').className = n ? 'avbtn new' : 'avbtn';
+}
+function chatPage(out) {
+  const other = Object.keys(UIDS).find(u => u !== me.uid);
+  if (!$('#msgs')) {
+    out.innerHTML = `<section class="dm"><div class="dmtop"><a href="#home" aria-label="Kembali">${icon('M15 4L7 12L15 20')}</a><span id="peer"></span></div><div id="msgs"></div><form id="send"><label class="photo" aria-label="Kirim foto">${icon('M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 1 0 .1 0')}<input type="file" accept="image/*" hidden></label><input name="text" placeholder="Kirim pesan..." aria-label="Pesan" maxlength="1000" autocomplete="off"><button>Kirim</button></form></section>`;
+    const form = $('#send'), post = m => set(push(ref(db, 'chat/messages')), { ...m, from: me.uid, at: serverTimestamp() }).catch(fail);
+    form.onsubmit = e => { e.preventDefault(); const text = form.elements.text.value.trim(); if (text) { form.reset(); post({ text }); } };
+    form.querySelector('[type=file]').onchange = async e => { try { const file = e.target.files[0]; if (file) await post({ image: await shrink(file, 800, 150000) }); form.reset(); } catch (x) { fail(x); } };
+    $('#msgs').ondblclick = e => { const b = e.target.closest('[data-m]'); if (b) actions.like(b.dataset.m).catch(fail); };
+  }
+  $('#peer').innerHTML = `${face(other)}<span><b>${esc(nick(other))}</b><small>${prof(other).online ? 'Aktif sekarang' : esc(prof(other).bio || 'Offline')}</small></span>`;
+  const list = Object.entries(data.chat || {}), box = $('#msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  box.innerHTML = list.map(([id, m], i) => { const mine = m.from === me.uid, prev = list[i - 1]?.[1], next = list[i + 1]?.[1];
+    const gap = !prev || m.at - prev.at > 36e5, tail = !next || next.from !== m.from || next.at - m.at > 36e5;
+    return `${gap ? `<time>${date(m.at)}</time>` : ''}<div class="msg ${mine ? 'mine' : ''} ${tail ? 'tail' : ''}">${mine ? '' : tail ? face(other) : '<i class="pp ghosted"></i>'}<div class="bubble" data-m="${id}">${m.image ? `<img src="${esc(m.image)}" alt="Foto">` : esc(m.text)}${m.like ? `<button class="liked" data-a="like" data-id="${id}" aria-label="Disukai">${icon('M12 20C2 13 3 5 8 5q3 0 4 3q1-3 4-3c5 0 6 8-4 15z')}</button>` : ''}</div>${mine ? `<button class="undo" data-a="unsend" data-id="${id}" aria-label="Batalkan kirim">${icon('M6 6l12 12M18 6L6 18')}</button>` : ''}</div>`; }).join('') || '<time>Belum ada pesan. Sapa duluan.</time>';
+  const last = list.at(-1)?.[1];
+  if (last?.from === me.uid && data.seen?.[other] >= last.at) box.innerHTML += '<small class="read">Dilihat</small>';
+  if (atEnd || last?.from === me.uid) box.scrollTop = box.scrollHeight;
+  if (last && last.from !== me.uid && !document.hidden && last.at > (data.seen?.[me.uid] || 0)) set(ref(db, 'chat/seen/' + me.uid), serverTimestamp()).catch(fail);
+}
+function settingsPage(out) {
+  if ($('#prof')) return;
+  if (!data.profiles) return;
+  const p = prof(me.uid);
+  out.innerHTML = `<div class="login"><h1>Pengaturan</h1><div class="row">${face(me.uid)}${p.photo ? '<button data-a="noPhoto">Hapus foto</button>' : ''}</div><form id="prof"><label>Foto profil<input type="file" name="photo" accept="image/*"></label><label>Nama panggilan<input name="nick" maxlength="20" value="${esc(nick(me.uid))}" required></label><label>Bio<input name="bio" maxlength="80" value="${esc(p.bio)}"></label><button class="red">Simpan</button></form></div>`;
+  $('#prof').onsubmit = async e => { e.preventDefault(); try { const v = Object.fromEntries(new FormData(e.target)), change = { nick: v.nick.trim(), bio: v.bio.trim() };
+    if (v.photo.size) change.photo = await shrink(v.photo, 320, 60000);
+    await update(ref(db, 'profiles/' + me.uid), change); toast('Tersimpan'); $('#out').innerHTML = ''; render(); } catch (x) { fail(x); } };
+}
+addEventListener('click', e => { if (!e.target.closest('.me') || e.target.closest('#menu a')) $('#menu').hidden = true; });
 const actions = {
   month(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(n), 1); render(); },
   day(id) { const e = data.calendar?.[id] || {}, titles = [...new Set([...data.wishlist, ...data.movies].map(m => m.title).concat(e.film || []))].filter(Boolean).sort();
@@ -315,7 +371,11 @@ const actions = {
     dlg.close(); toast('Masuk ke Movies'); },
   async addWishPick() { if (exists(picked) || data.wishlist.some(w => w.title === picked.title && w.year === picked.year)) throw new Error('Film sudah ada');
     await addWish(doc(collection(db, 'wishlist')).id, picked); dlg.close(); toast('Masuk wishlist'); },
-  logout: () => signOut(auth),
+  async logout() { await set(ref(db, `profiles/${me.uid}/online`), false).catch(() => {}); await signOut(auth); },
+  menu() { $('#menu').hidden = !$('#menu').hidden; },
+  async like(id) { const path = ref(db, `chat/messages/${id}/like/${me.uid}`); if (data.chat[id].like?.[me.uid]) await remove(path); else await set(path, true); },
+  async unsend(id) { if (confirm('Batalkan kirim pesan ini?')) await remove(ref(db, 'chat/messages/' + id)); },
+  async noPhoto() { await remove(ref(db, `profiles/${me.uid}/photo`)); toast('Foto dihapus'); },
   close: () => dlg.close(),
   movie(id) { const m = data.movies.find(x => x.id === id) || {};
     modal(id ? 'Edit Movie' : 'Add Movie', basic(m) + upload('backdrop', 'Backdrop (opsional)', m.backdrop) + field('duration', 'Durasi (menit)', m.duration, 'type="number" min="1"') + field('episodes', 'Jumlah episode (khusus serial)', m.episodes, 'type="number" min="1"') + `<label>Deskripsi<textarea name="description">${esc(m.description)}</textarea></label><label>Status<select name="status">${opts([['watched', 'Watched'], ['upcoming', 'Upcoming Watch']], m.status)}</select></label>`,
@@ -358,13 +418,16 @@ onAuthStateChanged(auth, async user => {
     if (!p) throw new Error('Akun ini tidak diizinkan');
     me = { uid: user.uid, ...p };
   } catch (e) { fail(e); return signOut(auth); }
-  $('#nav').hidden = false; $('#who').textContent = me.name; $('#ava').textContent = me.name[0];
+  $('#nav').hidden = false; paint();
   unsubs = ['movies', 'reviews', 'wishlist'].map(k => onSnapshot(collection(db, k), s => {
     const first = !['movies', 'reviews', 'wishlist'].every(x => data[x]);
     data[k] = s.docs.map(d => ({ id: d.id, ...d.data() }));
     first && ['movies', 'reviews', 'wishlist'].every(x => data[x]) ? shell() : render();
   }, fail));
   unsubs.push(...['calendar'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; render(); }, fail)));
+  const listen = (key, source) => onValue(source, x => { data[key] = x.val() || {}; paint(); render(); }, fail);
+  unsubs.push(listen('profiles', ref(db, 'profiles')), listen('chat', query(ref(db, 'chat/messages'), limitToLast(80))), listen('seen', ref(db, 'chat/seen')),
+    onValue(ref(db, '.info/connected'), x => { if (x.val() !== true) return; const online = ref(db, `profiles/${user.uid}/online`); onDisconnect(online).set(false); set(online, true).catch(() => {}); }));
   shell();
 });
 </script></body></html>
