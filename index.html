@@ -43,7 +43,7 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;color:var(--mut)}
 .plan{background:#fdf3e4;color:#6b4a42;border-radius:14px;padding:14px 8px}.plan h1,.plan h2{text-align:center;margin:0}
 .plan button{background:none;border:0;color:inherit}.plan .top{justify-content:center}
 .days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.plan .day,.plan .pad{position:relative;min-width:0;padding:6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:82px;text-align:left;font-size:.68rem;line-height:1.2;overflow:hidden}
-.day::after,.pad::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M1%207Q51%204%2097%205M96%204Q93%2048%2096%2097M98%2093Q50%2096%202%2097M7%2095Q3%2050%207%202M2%205Q48%204%2097%205M94%202Q94%2050%2094%2095M98%2095Q51%2094%205%2097M3%2096Q6%2051%207%203%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat;animation:boil .6s steps(1) infinite}
+.day::after,.pad::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M1%207Q51%204%2097%205M96%204Q93%2048%2096%2097M98%2093Q50%2096%202%2097M7%2095Q3%2050%207%202M2%205Q48%204%2097%205M94%202Q94%2050%2094%2095M98%2095Q51%2094%205%2097M3%2096Q6%2051%207%203%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") center/100% 100% no-repeat;}.day.now::after{animation:boil .6s steps(1) infinite}
 @keyframes boil{33%{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M5%207Q48%203%2098%206M96%202Q95%2050%2095%2095M97%2095Q51%2097%205%2095M5%2096Q3%2048%205%202M2%207Q50%205%2096%203M94%201Q95%2052%2096%2096M99%2096Q51%2097%204%2096M4%2099Q7%2049%206%204%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E")}66%{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M2%205Q49%205%2098%203M93%204Q94%2049%2097%2097M98%2095Q51%2093%204%2097M5%2098Q6%2048%206%203M2%203Q52%205%2098%207M96%205Q95%2051%2095%2099M99%2093Q48%2094%205%2095M6%2096Q5%2049%204%203%27%20fill%3D%27none%27%20stroke%3D%27%237d5a50%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E")}}@media(prefers-reduced-motion:reduce){.day::after,.pad::after{animation:none}}
 .day b{font-size:.85rem}.now b{color:#E50920}.day svg{width:20px;height:20px}.clip{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pads{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.plan .pad{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;padding:12px}
@@ -88,7 +88,7 @@ nav{overflow:visible;gap:4px;justify-content:space-between;font-size:clamp(.74re
 #send{border:0;margin-inline:8px;padding:0;gap:8px}#send input[name=text]{border:1px solid #3a3a3c;border-radius:20px;padding:6px 14px;min-height:38px}#send .go{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:#0a84ff;color:#fff}
 #send .photo,#send .film-btn{min-height:34px;padding:6px 8px;border:0;border-radius:18px;background:#2c2c2e;font-size:.8rem}
 .dm.t4{background:#fff;color:#000}.t4 .dmtop{background:#f6f6f6;border-color:#ddd}.t4 .bubble:not(.mine .bubble){background:#e9e9eb;color:#000}.t4 #send .photo,.t4 #send .film-btn{background:#e9e9eb}
-#push{position:fixed;z-index:20;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;max-width:440px;margin:auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:22px;background:#2c2c2ecc;backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 10px 30px #0008;touch-action:none;animation:drop-in .55s cubic-bezier(.2,1.3,.4,1)}
+#push{position:fixed;z-index:20;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;max-width:440px;margin:auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:22px;background:#2c2c2ecc;box-shadow:0 10px 30px #0008;touch-action:none;animation:drop-in .55s cubic-bezier(.2,1.3,.4,1)}
 #push span{flex:1;min-width:0}#push b,#push em{display:block;font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.9rem}#push small{color:#aaa;align-self:flex-start}
 #push.out{transition:translate .3s,opacity .3s;translate:0 -140%;opacity:0}@keyframes drop-in{from{translate:0 -140%}}@media(prefers-reduced-motion:reduce){#push,.bubble{animation:none!important}}
 .meta-d{display:none}
@@ -124,7 +124,7 @@ dialog[open]{animation:zoomin .3s cubic-bezier(.2,1.3,.4,1)}@keyframes zoomin{fr
 .films{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;max-height:72dvh;border:0;border-radius:22px 22px 0 0;font-family:-apple-system,Roboto,sans-serif}.films[open]{animation:sheet .38s cubic-bezier(.2,1,.3,1)}
 .films h2{margin:0 0 12px;font-size:1.1rem;text-align:center;font-family:inherit}.films .list button{animation:rise .4s calc(var(--i)*.05s) cubic-bezier(.2,1.3,.4,1) backwards}.films .list img,.films .list .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px}.films span{min-width:0;display:block;overflow-wrap:anywhere}.films small{display:block;opacity:.6}
 .films .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.films .list button{flex-direction:column;justify-content:flex-start;gap:6px;padding:0;border:0;background:none;font-size:.8rem}
-.films.s-iphone{background:#1c1c1ef2;backdrop-filter:blur(20px)}.films.s-iphone::before{content:"";display:block;width:38px;height:5px;margin:-8px auto 12px;border-radius:5px;background:#636366}
+.films.s-iphone{background:#1c1c1ef2;}.films.s-iphone::before{content:"";display:block;width:38px;height:5px;margin:-8px auto 12px;border-radius:5px;background:#636366}
 .films.s-biasa{background:#000;border-top:2px solid #a033ff}.films.s-biasa .list img{border:2px solid #7b4cff}
 .films.s-discord{background:#2b2d31;border-radius:8px 8px 0 0}.films.s-discord h2{text-align:left}.films.s-discord .list{grid-template-columns:1fr;gap:4px}.films.s-discord .list button{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px;border-radius:8px;background:#313338;text-align:left}.films.s-discord .list img,.films.s-discord .list .ph{width:44px;flex:none;border-radius:6px}
 .bubble .fc{transition:scale .2s}.bubble .fc:active{scale:.95}.dm .msg.fresh .fc img{animation:reveal .7s .15s cubic-bezier(.2,.8,.2,1) backwards}@keyframes reveal{from{clip-path:inset(0 0 100% 0);scale:1.15}}
@@ -149,6 +149,9 @@ dialog[open]{animation:zoomin .3s cubic-bezier(.2,1.3,.4,1)}@keyframes zoomin{fr
 .dm.s-discord .tools.tools{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,130px));gap:4px;margin:4px 0 8px 52px;padding:6px;align-self:flex-start;border-radius:8px;background:#111214;box-shadow:0 8px 18px #0008;animation:page .2s}.dm.s-discord .tools.tools button{min-height:40px;border:0;border-radius:4px;background:#2b2d31;font-size:.85rem}.s-discord .tools button:active{background:#5865f2!important}
 .films.s-karcis{background:#2a171b;border-top:3px dashed #f3e4c1}.films.s-karcis .list button{padding:5px;border-radius:6px;background:#f3e4c1;color:#2b1a14}
 .films.s-jemuran{background:#eaf4ee;color:#24333d;border-top:3px solid #8b6b4a}.films.s-jemuran .list button{padding:12px 5px 6px;background:#fff;color:#24333d;border-top:8px solid #d9a066;border-radius:2px}
+.enter .grid>:nth-child(n+7),.enter .review:nth-child(n+5),.enter .day,.enter .prize:nth-child(n+7){animation:none}
+.skel{animation:p 1.2s infinite alternate;background:var(--card)}.grid>.film,.review{content-visibility:auto;contain-intrinsic-size:auto 320px}.review{contain-intrinsic-size:auto 160px}
+#push,.films.s-iphone{background:#1c1c1e}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><header id="nav" hidden><a class="logo" href="#home">Cinema Journal</a><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#reviews">Reviews</a><a href="#wishlist">Wishlist</a><a href="#calendar">Kalender</a></nav><div class="me"><span id="who"></span><button class="avbtn" data-a="menu" aria-label="Menu profil" aria-haspopup="true"><i id="ava"></i></button><div id="menu" hidden><a href="#chat">Pesan <b id="unread" hidden></b></a><a href="#reward">Reward</a><a href="#settings">Pengaturan</a><button data-a="logout">Keluar</button></div></div></header>
 <a id="notice" href="#chat" hidden></a><main id="app"><div class="skel hero"></div></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><script type="module">
@@ -200,7 +203,7 @@ const newest = k => [...(data[k] || [])].sort((a, b) => time(b.updatedAt || b.cr
 const revs = id => (data.reviews || []).filter(r => r.movieId === id);
 const rate = (id, n) => revs(id).find(r => r.username === n)?.rating;
 const scores = id => ['Lingga', 'Felly'].map(n => `<div class="score"><b>${rate(id, n) ?? '-'}</b><span>${n}</span></div>`).join('');
-const img = m => m.poster ? `<img src="${esc(m.poster)}" alt="Poster ${esc(m.title)}" loading="lazy">` : '<div class="ph"></div>';
+const img = m => m.poster ? `<img src="${esc(m.poster)}" alt="Poster ${esc(m.title)}" loading="lazy" decoding="async">` : '<div class="ph"></div>';
 const length = m => [m.episodes && `${m.episodes} eps`, m.duration && `${m.duration} mnt`].filter(Boolean).join(' · ');
 const AV = { headset: 'Wajib headset', layar: 'Wajib layar gede', dua: 'Headset + layar gede' };
 const avTag = m => AV[m.av] ? `<span class="av">${icon(m.av === 'layar' ? 'M3 5h18v12H3zM9 21h6M12 17v4' : 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z')} ${AV[m.av]}</span>` : '';
@@ -356,7 +359,7 @@ const STICK = {
   moon: ['Begadang', sticker('#a78fd0', 'M8 20l5-3M9 27l8-6M15 32l9-7M24 33l6-5', 'M26 4C13 3 4 12 5 22C6 37 29 41 36 28C25 33 15 24 18 15C19 10 22 6 27 4M10 21q2 2 4 0M27 9h6l-6 6h7')],
   cat: ['Meong', sticker('#d89a62', 'M10 16l3-5M28 12l3 5M11 31l6-5M25 32l5-5', 'M7 18L8 5L16 11Q20 9 25 11L33 5L33 19C39 40 2 40 7 17M14 22h.3M26 22h.3M18 25l2 2l2-2M20 27q-2 3-5 1M20 27q2 3 5 1M3 24l8 2M3 30l8-2M37 24l-8 2M37 30l-8-2')]
 };
-const icon = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#pencil)"><path d="${d}"/></g></svg>`;
+const icon = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const pad2 = n => String(n).padStart(2, '0');
 const ym = () => `${calMonth.getFullYear()}-${pad2(calMonth.getMonth() + 1)}`;
@@ -482,7 +485,7 @@ addEventListener('click', e => {
   document.body.append(b);
 });
 function earn() {
-  if (!me || !data.earned) return;
+  if (!me || !data.earned || !data.movies) return;
   for (const m of data.movies) {
     if (data.earned[me.uid]?.[m.id] || !Object.keys(UIDS).every(u => data.done?.[m.id]?.[u])) continue;
     set(ref(db, `reward/earned/${me.uid}/${m.id}`), true).then(() => toast('Kamu dapat 1 tiket')).catch(console.warn);
@@ -554,6 +557,10 @@ async function record() {
   rec.start();
 }
 dlg.addEventListener('close', () => { if (!dlg.open) dlg.className = ''; });
+const chatOnly = ['chat'], rewardOnly = ['reward'];
+const NEEDS = { chat: chatOnly, seen: chatOnly, pin: chatOnly, theme: chatOnly, typing: chatOnly, profiles: ['chat', 'settings', 'reward'], items: rewardOnly, claims: rewardOnly, earned: rewardOnly, adjust: rewardOnly, done: ['movie'] };
+let frame = 0;
+const later = () => { frame ||= requestAnimationFrame(() => { frame = 0; render(); }); };
 const actions = {
   record,
   stopRecord(mode) { if (!recorder) return; recorder.keep = mode === 'send'; recorder.stop(); },
@@ -671,9 +678,9 @@ onAuthStateChanged(auth, async user => {
     data[k] = s.docs.map(d => ({ id: d.id, ...d.data() }));
     first && ['movies', 'reviews', 'wishlist'].every(x => data[x]) ? shell() : render();
   }, fail));
-  unsubs.push(...['calendar'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; render(); }, fail)));
-  const listen = (key, source) => onValue(source, x => { data[key] = x.val() || {}; if (key === 'chat') incoming(); paint(); render(); }, fail);
-  unsubs.push(listen('profiles', ref(db, 'profiles')), listen('chat', query(ref(db, 'chat/messages'), limitToLast(80))), listen('seen', ref(db, 'chat/seen')), ...['pin', 'theme', 'typing'].map(k => listen(k, ref(db, 'chat/' + k))), ...['items', 'claims', 'earned', 'adjust', 'done'].map(k => listen(k, ref(db, 'reward/' + k))),
+  unsubs.push(...['calendar'].map(k => onValue(ref(db, k), x => { data[k] = x.val() || {}; if (location.hash === '#calendar') render(); }, fail)));
+  const listen = (key, source) => onValue(source, x => { data[key] = x.val() || {}; if (key === 'chat') incoming(); paint(); if (key === 'earned' || key === 'done') earn(); if (NEEDS[key]?.includes(location.hash.slice(1).split('/')[0])) later(); }, fail);
+  unsubs.push(listen('profiles', ref(db, 'profiles')), listen('chat', query(ref(db, 'chat/messages'), limitToLast(50))), listen('seen', ref(db, 'chat/seen')), ...['pin', 'theme', 'typing'].map(k => listen(k, ref(db, 'chat/' + k))), ...['items', 'claims', 'earned', 'adjust', 'done'].map(k => listen(k, ref(db, 'reward/' + k))),
     onValue(ref(db, '.info/connected'), x => { if (x.val() !== true) return; const online = ref(db, `profiles/${user.uid}/online`); onDisconnect(online).set(false); set(online, true).catch(() => {}); }));
   shell();
 });
